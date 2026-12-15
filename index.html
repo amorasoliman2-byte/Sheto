@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شيتو | بتاع اللزق</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE  a well-run car accessories store: clear standard Arabic, addressed to young men, no hype
+   IDEA   a parts counter that starts with "what car do you drive?": the vehicle finder leads, everything filters to it
+   PICTURE promo banners drawn as product scenes (film on paint, a fitted mat, headlight beams) until real photos arrive
+   COLOUR white store floor, warm off-white panels, ink text, Sheto orange for actions and prices on sale
+   TYPE   IBM Plex Sans Arabic 400 to 700; LAYOUT: announcement, header with search, banner slider + finder, categories, rails, catalogue, services, footer */
+:root{color-scheme:light;--bg:#fff;--soft:#F6F5F2;--soft2:#EFEDE8;--line:#E4E2DD;--ink:#111214;--muted:#62666C;--or:#FF5B14;--or-ink:#B33C00;--or-soft:#FFE9DE;--ok:#157A47;--r:12px;--sh:0 1px 2px rgba(17,18,20,.06),0 8px 24px rgba(17,18,20,.06)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:140px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+svg{display:block}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3{margin:0;line-height:1.25;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,30px);font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--or);border-color:var(--or);color:var(--ink)}
+.btn.pri:hover{background:#ff6d2e}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.more{font-weight:600;font-size:15px;text-decoration:none;color:var(--or-ink);white-space:nowrap}
+.more:hover{text-decoration:underline}
+/* announcement + header */
+.ann{background:var(--ink);color:#fff;font-size:14px;text-align:center;padding:8px 16px}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:20px;height:72px}
+.logo{height:52px;width:auto}
+.hsearch{flex:1;max-width:520px;margin-inline-start:auto;position:relative}
+.hsearch input{width:100%;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--soft);padding:0 44px 0 14px;font-size:16px}
+.hsearch svg{position:absolute;top:13px;right:14px;width:20px;height:20px;color:var(--muted);pointer-events:none}
+.icons{display:flex;gap:6px;margin-inline-start:auto}
+.ib{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:10px;border:0;background:none;cursor:pointer;text-decoration:none}
+.ib:hover{background:var(--soft)}
+.ib svg{width:24px;height:24px}
+.ib b{position:absolute;top:4px;inset-inline-start:4px;min-width:20px;height:20px;border-radius:10px;background:var(--or);font-size:12px;line-height:20px;text-align:center}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+.nav button,.nav a{flex:none;border:0;background:none;padding:6px 12px;border-radius:8px;font-size:15px;color:var(--muted);cursor:pointer;text-decoration:none}
+.nav button:hover,.nav a:hover{background:var(--soft);color:var(--ink)}
+.nav .hl{color:var(--or-ink);font-weight:600}
+@media(max-width:760px){.bar{flex-wrap:wrap;height:auto;padding:10px 0;gap:10px}.hsearch{order:3;flex-basis:100%;max-width:none}.logo{height:44px}}
+/* hero */
+.hero{padding-top:20px}
+.tag{display:inline-block;font-size:13px;font-weight:600;background:#fff;color:var(--ink);border-radius:20px;padding:2px 12px;margin-bottom:12px}
+.slider{position:relative;border-radius:18px;overflow:hidden;background:#EDEBE6}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;position:relative;min-height:clamp(420px,42vw,520px);display:flex;align-items:center}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.slide::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(270deg,rgba(245,244,240,.96) 0%,rgba(245,244,240,.85) 34%,rgba(245,244,240,0) 62%)}
+.darkS::before{background:linear-gradient(270deg,rgba(7,9,13,.92) 0%,rgba(7,9,13,.7) 36%,rgba(7,9,13,0) 64%)}
+.scopy{position:relative;z-index:2;max-width:460px;padding:40px clamp(24px,5vw,64px) 110px}
+.darkS .scopy{color:#fff}.darkS .scopy p{color:#C9CDD2}
+.slide h1,.slide h2{font-size:clamp(30px,3.8vw,48px);font-weight:700;line-height:1.15}
+.slide p{color:var(--muted);font-size:17px;margin:12px 0 22px}
+
+.slide.cur .scopy>*{animation:up .6s both}.slide.cur .scopy>*:nth-child(2){animation-delay:.08s}.slide.cur .scopy>*:nth-child(3){animation-delay:.16s}.slide.cur .scopy>*:nth-child(4){animation-delay:.24s}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.slide.cur .scene{animation:zoom 7s ease-out both}@keyframes zoom{from{transform:scale(1.06)}}
+.pips{position:absolute;bottom:64px;inset-inline-start:clamp(24px,5vw,64px);display:flex;gap:6px;z-index:3}
+.pips button{width:8px;height:8px;border-radius:4px;border:0;padding:0;background:rgba(17,18,20,.25);cursor:pointer;transition:width .25s}
+.pips button.on{width:28px;background:var(--or)}
+.sctl{position:absolute;bottom:50px;inset-inline-end:20px;display:flex;gap:8px;z-index:3}
+.sctl button{width:42px;height:42px;border-radius:50%;border:0;background:#fff;box-shadow:var(--sh);cursor:pointer;font-size:18px}
+@media(max-width:760px){.slide{flex-direction:column;align-items:stretch;min-height:0}.scene{position:relative;height:220px;inset:auto}.slide::before{display:none}.scopy{padding:20px 20px 72px;max-width:none}.slide.light{background:#F5F4F0}.darkS{background:#07090D}}
+.ph .pimg,.th .pimg{width:100%;height:100%;position:absolute;inset:0;transition:transform .4s;max-height:none}
+.card:hover .pimg{transform:scale(1.05)}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+
+.card{transition:transform .2s}.card:hover{transform:translateY(-2px)}
+#count.bump{animation:bump .4s}@keyframes bump{50%{transform:scale(1.35)}}
+.btn.done{background:var(--ok);border-color:var(--ok);color:#fff}
+/* finder */
+.finder{position:relative;margin:-34px auto 0;width:calc(100% - 2*clamp(16px,4vw,48px));background:#fff;border-radius:14px;box-shadow:var(--sh);border:1px solid var(--line);padding:18px 20px;display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end;z-index:2}
+.finder h3{font-size:17px;align-self:center;white-space:nowrap}
+.finder h3 small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.fld label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.fld select{width:100%;height:46px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 12px;font-size:16px}
+.fld select:disabled{background:var(--soft);color:#9A9DA2}
+@media(max-width:900px){.finder{grid-template-columns:repeat(3,minmax(0,1fr))}.finder h3{grid-column:1/-1}.finder .btn{grid-column:1/-1}}
+@media(max-width:520px){.finder{grid-template-columns:1fr;margin-top:12px;width:100%}}
+.mycar{display:none;align-items:center;gap:10px;flex-wrap:wrap;background:var(--soft);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:15px}
+.mycar.on{display:flex}
+.mycar button{border:0;background:none;color:var(--or-ink);font-weight:600;cursor:pointer;min-height:36px}
+/* sections */
+.sec{padding-top:clamp(40px,6vw,72px)}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:20px}
+.sh p{margin:4px 0 0;color:var(--muted)}
+.cats{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}
+@media(max-width:1000px){.cats{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:480px){.cats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cat{border:0;background:var(--soft);border-radius:var(--r);padding:18px 10px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;font-weight:600;font-size:15px;text-align:center;transition:background .15s}
+.cat:hover{background:var(--soft2)}
+.cat svg{width:44px;height:44px;color:var(--ink)}
+.cat svg .a{color:var(--or)}
+/* product rail + grid */
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,calc((100% - 3*16px)/4));gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:thin}
+.rail>*{scroll-snap-align:start}
+.railctl{display:flex;gap:8px}
+.railctl button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer}
+@media(max-width:600px){.rail{grid-auto-columns:62%}.railctl{display:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:24px 16px}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px}}
+.card{display:flex;flex-direction:column;cursor:pointer}
+.ph{aspect-ratio:1;position:relative;background:#F1F0EC;border-radius:var(--r);display:grid;place-items:center;overflow:hidden}
+.ph svg{width:42%;height:auto;color:#B5B7BB}
+.ph svg .a{color:#D8D9DC}
+.card:hover .ph{background:var(--soft2)}
+.card.out .pimg{opacity:.45;filter:grayscale(1)}
+.bd{position:absolute;top:10px;inset-inline-start:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.badge{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:#fff;line-height:1.4}
+.b-sale{background:var(--or);color:var(--ink)}.b-last{background:var(--ink);color:#fff}.b-res{background:#FFD400;color:var(--ink)}.b-out{background:#fff;color:var(--muted)}
+.qa{position:absolute;bottom:10px;inset-inline:10px;opacity:0;transform:translateY(6px);transition:.15s}
+.card:hover .qa,.card:focus-within .qa{opacity:1;transform:none}
+@media(hover:none){.qa{display:none}}
+.cb{padding:10px 2px 0;display:flex;flex-direction:column;gap:2px;flex:1}
+.cb h3{font-size:15px;font-weight:600;line-height:1.55}
+.fit{font-size:13px;color:var(--muted)}
+.fit.yes{color:var(--ok);font-weight:600}
+.price{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;margin-top:4px}
+.price b{font-size:17px;font-weight:700;white-space:nowrap}
+.price.sale b{color:var(--or-ink)}
+.price s{color:var(--muted);font-size:13px;white-space:nowrap}
+.mbtn{display:none;margin-top:10px}
+@media(hover:none){.mbtn{display:flex;width:100%;min-height:42px;font-size:14px;padding:0 8px}}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1 1 100%}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tools select{height:42px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 10px;font-size:15px}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;min-height:42px}
+.chk input{width:18px;height:18px;accent-color:var(--ink)}
+.count{color:var(--muted);font-size:14px;margin-inline-start:auto}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:48px 16px;background:var(--soft);border-radius:var(--r)}
+.note{font-size:13px;color:var(--muted);margin-top:20px}
+/* services */
+.svcwrap{background:var(--soft);border-radius:16px;padding:clamp(24px,4vw,48px)}
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:20px}
+.svc article{background:#fff;border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:6px}
+.svc svg{width:40px;height:40px;color:var(--ink)}.svc svg .a{color:var(--or)}
+.svc h3{font-size:18px;margin-top:6px}
+.svc p{margin:0;color:var(--muted);font-size:15px;flex:1}
+.svc .meta{font-size:13px;color:var(--ink);margin:6px 0 10px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px;counter-reset:s}
+.steps div{display:flex;gap:12px;align-items:flex-start;font-size:15px}
+.steps div::before{counter-increment:s;content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700}
+.steps b{display:block}
+.steps span{color:var(--muted)}
+@media(max-width:700px){.steps{grid-template-columns:1fr}}
+/* promise + request */
+.prom{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.prom div{border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;gap:14px;align-items:flex-start}
+.prom svg{width:28px;flex:none;color:var(--or)}
+.prom b{display:block}.prom span{color:var(--muted);font-size:15px}
+.req{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:16px;padding:24px clamp(20px,4vw,40px)}
+.req p{margin:4px 0 0;color:#B9BBBF}
+/* footer */
+footer{margin-top:clamp(48px,7vw,80px);background:var(--soft);padding:48px 0 24px;font-size:15px}
+.fgrid{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:32px}
+.fgrid h4{margin:0 0 10px;font-size:15px}
+.fgrid p,.fgrid li{color:var(--muted);margin:0 0 6px}
+.fgrid ul{list-style:none;padding:0;margin:0}
+.fgrid a{text-decoration:none}.fgrid a:hover{text-decoration:underline;color:var(--ink)}
+.num{direction:ltr;unicode-bidi:isolate;color:var(--ink);font-weight:600}
+.copy{border-top:1px solid var(--line);margin-top:32px;padding-top:16px;color:var(--muted);font-size:14px}
+@media(max-width:800px){.fgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.fgrid{grid-template-columns:1fr}}
+/* floating wa, toast, drawer, modal */
+.fab{position:fixed;bottom:18px;inset-inline-end:18px;z-index:25;width:56px;height:56px;border-radius:50%;background:#1f8f4e;color:#fff;display:grid;place-items:center;box-shadow:var(--sh)}
+.fab svg{width:28px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,120px);z-index:40;background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;display:flex;gap:16px;align-items:center;transition:transform .25s;font-size:15px;max-width:calc(100% - 32px)}
+.toast.on{transform:translate(-50%,0)}
+.toast button{border:0;background:none;color:var(--or);font-weight:700;cursor:pointer;min-height:36px}
+.scrim{position:fixed;inset:0;background:rgba(17,18,20,.4);z-index:30;display:none}
+.drawer{position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(440px,100%);background:#fff;z-index:31;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .25s}
+.cart-open .scrim,.modal-open .scrim{display:block}.cart-open .drawer{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:20px}
+.x{border:0;background:none;font-size:26px;width:44px;height:44px;cursor:pointer}
+.items{flex:1;overflow:auto;padding:4px 20px}
+.it{display:grid;grid-template-columns:64px 1fr auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.it .th{grid-row:span 2;width:64px;height:64px;border-radius:8px;background:var(--soft);display:grid;place-items:center}
+.it .th svg{width:30px;color:#B5B7BB}.it .th svg .a{color:#D8D9DC}
+.it .n{font-weight:600;font-size:15px}
+.it .p{font-weight:700;white-space:nowrap}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px}
+.qty button{width:36px;height:34px;border:0;background:none;cursor:pointer;font-size:18px}
+.qty span{min-width:26px;text-align:center}
+.rm{border:0;background:none;color:var(--muted);font-size:13px;cursor:pointer;text-decoration:underline}
+.view{display:none;flex:1;flex-direction:column;min-height:0}
+.drawer[data-step=cart] .v-cart,.drawer[data-step=checkout] .v-checkout,.drawer[data-step=done] .v-done{display:flex}
+.back{border:0;background:none;width:44px;height:44px;font-size:20px;cursor:pointer;visibility:hidden}
+.drawer[data-step=checkout] .back{visibility:visible}
+.dh h2{flex:1;text-align:start}
+.prog{display:flex;list-style:none;margin:0;padding:10px 20px;gap:6px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.prog li{flex:1;position:relative;padding-top:8px}
+.prog li::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;border-radius:2px;background:var(--line)}
+.prog li.on{color:var(--ink);font-weight:600}.prog li.on::before{background:var(--or)}
+.sum{padding:14px 20px 18px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;background:#fff}
+.sum .row{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.sum .row span:last-child{white-space:nowrap;font-weight:600}
+.sum .row small{color:var(--muted);font-weight:400}
+.sum .big{font-size:18px;font-weight:700;border-top:1px dashed var(--line);padding-top:8px}
+.sum .fld select,.v-checkout select{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 10px;font-size:16px}
+.sum .fld label{font-size:13px;color:var(--muted)}
+.hint{color:var(--muted);font-size:12px;text-align:center}
+.v-checkout fieldset{border:0;padding:0;margin:14px 0 6px;display:flex;flex-direction:column;gap:6px}
+.v-checkout legend{font-weight:700;margin-bottom:6px;font-size:16px}
+.v-checkout label{font-size:14px;color:var(--muted)}
+.v-checkout input:not([type=radio]){width:100%;height:44px;border-radius:10px;border:1px solid var(--line);padding:0 12px;font-size:16px}
+.v-checkout [aria-invalid=true]{border-color:#C0392B!important}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;color:var(--ink)!important;transition:border-color .15s,background .15s}
+.opt:has(input:checked){border-color:var(--ink);background:var(--soft)}
+.opt input{width:20px;height:20px;margin-top:3px;accent-color:var(--ink);flex:none}
+.opt span{display:flex;flex-direction:column}
+.opt small{color:var(--muted);font-size:13px}
+.pays{display:flex;gap:6px;margin-top:6px;font-style:normal;flex-wrap:wrap}
+.pays em{font-style:normal;font-size:11px;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:4px;padding:1px 6px;color:var(--muted)}
+.done{text-align:center;padding-top:28px}
+.done .ok{width:64px;height:64px;border-radius:50%;background:#E3F3EA;color:var(--ok);display:grid;place-items:center;margin:0 auto 12px;font-size:30px}
+.done h3{font-size:22px}
+.done .ord{display:inline-block;background:var(--soft);border-radius:8px;padding:4px 12px;font-weight:700;margin:8px 0;direction:ltr}
+.done .rcpt{text-align:start;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:16px 0;font-size:14px}
+.done .rcpt div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.done .btn{width:100%;margin-top:8px}
+.demo{background:#FFF7E0;border:1px dashed #C9A400;border-radius:12px;padding:12px;font-size:13px;text-align:start;margin:12px 0}
+.df label{font-size:14px;color:var(--muted)}
+.df input{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);padding:0 12px;font-size:16px}
+.df input[aria-invalid=true]{border-color:#C0392B}
+.err{color:#A93226;font-size:13px;display:none}.err.on{display:block}
+.tot{display:flex;justify-content:space-between;font-size:17px;font-weight:700}
+.modal{position:fixed;z-index:31;inset:auto 0 0 0;margin:auto;top:50%;transform:translateY(-50%);width:min(860px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:#fff;border-radius:16px;display:none}
+.modal-open .modal{display:block}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:24px}
+.mgrid .ph{aspect-ratio:1}
+.mgrid h2{font-size:24px}
+.mgrid .desc{color:var(--muted);margin:10px 0}
+.mrow{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.mclose{position:absolute;top:8px;inset-inline-end:8px;background:#fff;border-radius:50%}
+@media(max-width:700px){.mgrid{grid-template-columns:1fr;padding:16px}.modal{top:auto;bottom:0;transform:none;border-radius:16px 16px 0 0;width:100%;max-height:92%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.drawer,.toast,.qa,.card,.pimg{transition:none}.slide.cur .scopy>*,.slide.cur .scene{animation:none}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mat" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 6h24l4 6v28a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V12z"/><path class="a" d="M14 16h20M14 22h20M14 28h20M14 34h20"/></symbol>
+  <symbol id="i-trunk" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 18h36v18a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M10 18l4-8h20l4 8"/><path class="a" d="M12 26h24"/></symbol>
+  <symbol id="i-seat" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M16 6h12a3 3 0 0 1 3 3l-2 20H15L13 9a3 3 0 0 1 3-3z"/><path d="M12 29h22a3 3 0 0 1 3 3v4H11v-4a1 1 0 0 1 1-3z"/><path class="a" d="M22 10v15"/><path d="M15 36v6M33 36v6"/></symbol>
+  <symbol id="i-wheel" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="24" cy="24" r="17"/><circle class="a" cx="24" cy="24" r="4"/><path d="M8 22c6-3 26-3 32 0M24 28v13"/></symbol>
+  <symbol id="i-light" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M22 10c-8 0-14 6-14 14s6 14 14 14h4V10z"/><path class="a" d="M32 14h10M32 24h10M32 34h10"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="6" y="10" width="36" height="24" rx="3"/><path d="M18 40h12"/><circle class="a" cx="24" cy="22" r="5"/></symbol>
+  <symbol id="i-fresh" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M24 6c6 6 12 12 12 20a12 12 0 0 1-24 0c0-8 6-14 12-20z"/><path class="a" d="M24 22v14M18 30l6 6 6-6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M24 5l15 6v11c0 10-7 17-15 21-8-4-15-11-15-21V11z"/><path class="a" d="M17 24l5 5 9-10"/></symbol>
+  <symbol id="i-wrap" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="6" y="12" width="14" height="24" rx="7"/><path d="M13 12h27v24H13"/><path class="a" d="M26 20h10M26 28h6"/></symbol>
+  <symbol id="i-tint" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M8 34l6-20h20l6 20z"/><path class="a" d="M14 30l4-12M22 30l4-12M30 30l3-10"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.6-.5-1-1.1-1.3-1.8-.1-.2 0-.4.1-.5l.4-.4.3-.5v-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.2z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2M10 9l2 2M13 6l2 2"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+</svg>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <radialGradient id="studio" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#F1F0EC"/><stop offset="1" stop-color="#DEDCD6"/></radialGradient>
+  <radialGradient id="shadow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#111214" stop-opacity=".35"/><stop offset="1" stop-color="#111214" stop-opacity="0"/></radialGradient>
+  <linearGradient id="leather" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A3D42"/><stop offset=".5" stop-color="#1D1F22"/><stop offset="1" stop-color="#0D0E10"/></linearGradient>
+  <linearGradient id="beige" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E4D3B8"/><stop offset=".5" stop-color="#CDB894"/><stop offset="1" stop-color="#A8916C"/></linearGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F5F7"/><stop offset=".35" stop-color="#B9BDC3"/><stop offset=".6" stop-color="#7E838A"/><stop offset="1" stop-color="#C9CDD2"/></linearGradient>
+  <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A5A34"/><stop offset=".5" stop-color="#B07A4A"/><stop offset="1" stop-color="#7A4C2A"/></linearGradient>
+  <linearGradient id="display" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E2A36"/><stop offset="1" stop-color="#0E141B"/></linearGradient>
+  <radialGradient id="chip" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#FFF6D6"/><stop offset="1" stop-color="#F0C84A"/></radialGradient>
+  <pattern id="quilt" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="28" height="28" fill="none"/><path d="M0 0H28M0 0V28" stroke="#4A4E55" stroke-width="1.6"/><path d="M1 1H27" stroke="#000" stroke-opacity=".45" stroke-width="1"/></pattern>
+  <pattern id="quiltB" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H28M0 0V28" stroke="#8E7853" stroke-width="1.6"/></pattern>
+  <pattern id="carbon" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#1A1B1E"/><rect width="4" height="4" fill="#2C2E33"/><rect x="4" y="4" width="4" height="4" fill="#2C2E33"/></pattern>
+  <pattern id="ribs" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="none"/><path d="M0 8H16" stroke="#000" stroke-opacity=".35" stroke-width="5"/><path d="M0 6H16" stroke="#fff" stroke-opacity=".06" stroke-width="1"/></pattern>
+  <linearGradient id="paintS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A4E55"/><stop offset=".45" stop-color="#1C1E21"/><stop offset=".55" stop-color="#0B0C0D"/><stop offset="1" stop-color="#2A2D31"/></linearGradient>
+  <linearGradient id="wallS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F2EE"/><stop offset="1" stop-color="#DAD8D2"/></linearGradient>
+  <linearGradient id="floorS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFCCC5"/><stop offset="1" stop-color="#EDEBE6"/></linearGradient>
+  <linearGradient id="nightS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A2230"/><stop offset="1" stop-color="#07090D"/></linearGradient>
+  <linearGradient id="beamS" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#F6FAFF" stop-opacity=".95"/><stop offset=".6" stop-color="#DDE8F5" stop-opacity=".25"/><stop offset="1" stop-color="#DDE8F5" stop-opacity="0"/></linearGradient>
+  <radialGradient id="lampS" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#EAF3FF"/><stop offset="1" stop-color="#9FB6D3" stop-opacity="0"/></radialGradient>
+  <clipPath id="matClip"><path d="M110 112C180 98 260 92 300 96c14 1 22 10 24 22l20 180c1 12-7 22-19 23L92 338c-12 1-21-8-21-20l14-182c1-12 10-22 25-24z"/></clipPath>
+
+  <symbol id="r-bg" viewBox="0 0 400 400"><rect width="400" height="400" fill="url(#studio)"/><ellipse cx="200" cy="346" rx="160" ry="22" fill="url(#shadow)"/></symbol>
+
+  <symbol id="m-mat" viewBox="0 0 400 400"><g transform="translate(-6 0)">
+      <path d="M110 112C180 98 260 92 300 96c14 1 22 10 24 22l20 180c1 12-7 22-19 23L92 338c-12 1-21-8-21-20l14-182c1-12 10-22 25-24z" fill="url(#leather)"/>
+      <g clip-path="url(#matClip)"><rect width="400" height="400" fill="url(#quilt)"/><path d="M60 80L330 60L250 360L40 360z" fill="url(#gloss)" opacity=".7"/></g>
+      <path d="M110 112C180 98 260 92 300 96c14 1 22 10 24 22l20 180c1 12-7 22-19 23L92 338c-12 1-21-8-21-20l14-182c1-12 10-22 25-24z" fill="none" stroke="#FF5B14" stroke-width="6"/>
+      <path d="M118 124C182 112 256 106 294 109" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+      <rect x="200" y="284" width="70" height="22" rx="4" fill="#0B0C0D" transform="rotate(-4 235 295)"/><text x="235" y="300" font-size="12" font-weight="700" fill="#C9CDD2" text-anchor="middle" transform="rotate(-4 235 295)" font-family="Arial">5D</text>
+    </g>
+  </symbol>
+  <symbol id="r-mat" viewBox="0 0 400 400"><use href="#r-bg"/><use href="#m-mat"/></symbol>
+
+  <symbol id="r-matb" viewBox="0 0 400 400">
+    <use href="#r-bg"/>
+    <g transform="translate(-6 0)">
+      <path d="M110 112C180 98 260 92 300 96c14 1 22 10 24 22l20 180c1 12-7 22-19 23L92 338c-12 1-21-8-21-20l14-182c1-12 10-22 25-24z" fill="url(#beige)"/>
+      <g clip-path="url(#matClip)"><rect width="400" height="400" fill="url(#quiltB)"/><path d="M60 80L330 60L250 360L40 360z" fill="url(#gloss)"/></g>
+      <path d="M110 112C180 98 260 92 300 96c14 1 22 10 24 22l20 180c1 12-7 22-19 23L92 338c-12 1-21-8-21-20l14-182c1-12 10-22 25-24z" fill="none" stroke="#6B4E2C" stroke-width="6"/>
+    </g>
+  </symbol>
+
+  <symbol id="r-trunk" viewBox="0 0 400 400">
+    <use href="#r-bg"/>
+    <path d="M60 150L120 96h160l60 54-18 170H78z" fill="#16171A"/>
+    <path d="M60 150L120 96h160l60 54-18 170H78z" fill="url(#gloss)" opacity=".5"/>
+    <path d="M86 160L132 120h136l46 40-14 140H100z" fill="#232529"/>
+    <path d="M86 160L132 120h136l46 40-14 140H100z" fill="url(#ribs)"/>
+    <path d="M60 150L120 96h160l60 54" fill="none" stroke="#3E4147" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M124 104h152" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>
+  </symbol>
+
+  <symbol id="r-seat" viewBox="0 0 400 400">
+    <use href="#r-bg"/>
+    <rect x="160" y="40" width="80" height="56" rx="22" fill="url(#leather)"/>
+    <rect x="184" y="92" width="8" height="18" fill="#7E838A"/><rect x="208" y="92" width="8" height="18" fill="#7E838A"/>
+    <path d="M130 120c0-10 8-16 18-16h104c10 0 18 6 18 16l-12 150H142z" fill="url(#leather)"/>
+    <path d="M168 116h64l-6 150h-52z" fill="#26282C"/>
+    <g fill="none" stroke="#D8322A" stroke-width="2.2" stroke-dasharray="6 5"><path d="M168 118l6 148M232 118l-6 148"/><path d="M174 150h52M174 190h52M175 230h50"/></g>
+    <path d="M110 276c0-10 10-16 22-16h136c12 0 22 6 22 16l-8 40c-2 10-10 16-20 16H138c-10 0-18-6-20-16z" fill="url(#leather)"/>
+    <path d="M150 268h100" stroke="#D8322A" stroke-width="2.2" stroke-dasharray="6 5"/>
+    <path d="M140 116c8-6 112-6 120 0" stroke="#fff" stroke-opacity=".25" stroke-width="3" fill="none"/>
+  </symbol>
+
+  <symbol id="r-wheel" viewBox="0 0 400 400">
+    <use href="#r-bg"/>
+    <circle cx="200" cy="196" r="118" fill="none" stroke="url(#carbon)" stroke-width="34"/>
+    <circle cx="200" cy="196" r="118" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="34"/>
+    <path d="M110 120a118 118 0 0 1 180 0" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="6"/>
+    <path d="M196 78h8v-0" stroke="#FF5B14" stroke-width="34"/>
+    <path d="M92 210c40-24 176-24 216 0l-28 18c-30-12-130-12-160 0z" fill="#1E2024"/>
+    <path d="M186 226h28l10 84h-48z" fill="#1E2024"/>
+    <circle cx="200" cy="210" r="42" fill="url(#leather)"/><circle cx="200" cy="210" r="16" fill="url(#metal)"/>
+  </symbol>
+
+  <symbol id="r-led" viewBox="0 0 400 400">
+    <use href="#r-bg"/>
+    <g id="bulb">
+      <rect x="128" y="120" width="44" height="96" rx="6" fill="url(#metal)"/>
+      <rect x="140" y="134" width="20" height="40" rx="3" fill="url(#chip)"/>
+      <g fill="#2A2C30"><rect x="118" y="216" width="64" height="10" rx="3"/><rect x="122" y="230" width="56" height="8"/><rect x="122" y="242" width="56" height="8"/><rect x="122" y="254" width="56" height="8"/><rect x="122" y="266" width="56" height="8"/></g>
+      <rect x="138" y="274" width="24" height="26" rx="4" fill="#111214"/>
+      <path d="M150 300c0 20 10 30 30 36" stroke="#111214" stroke-width="5" fill="none"/>
+    </g>
+    <use href="#bulb" x="100" y="-12"/>
+  </symbol>
+
+  <symbol id="r-screen" viewBox="0 0 400 400">
+    <use href="#r-bg"/>
+    <g transform="rotate(-6 200 200)">
+      <rect x="56" y="106" width="288" height="184" rx="16" fill="#0B0C0D"/>
+      <rect x="68" y="118" width="264" height="160" rx="8" fill="url(#display)"/>
+      <g stroke="#2E3B49" stroke-width="3" fill="none"><path d="M68 170h264M68 228h264M130 118v160M250 118v160M90 278l120-160"/></g>
+      <path d="M100 250c40-10 60-40 100-50s70-30 100-70" stroke="#FF5B14" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="300" cy="130" r="8" fill="#FF5B14"/><circle cx="100" cy="250" r="7" fill="#fff"/>
+      <path d="M68 118h150L130 278H68z" fill="#fff" opacity=".06"/>
+    </g>
+  </symbol>
+
+  <symbol id="r-cam" viewBox="0 0 400 400">
+    <use href="#r-bg"/>
+    <rect x="120" y="150" width="160" height="110" rx="24" fill="url(#leather)"/>
+    <rect x="120" y="150" width="160" height="110" rx="24" fill="url(#gloss)"/>
+    <circle cx="200" cy="205" r="38" fill="#0B0C0D"/><circle cx="200" cy="205" r="26" fill="#1B2A3A"/><circle cx="192" cy="196" r="8" fill="#fff" opacity=".6"/>
+    <rect x="140" y="260" width="28" height="18" fill="#2A2C30"/><path d="M154 278c0 30 20 50 70 60" stroke="#111214" stroke-width="6" fill="none"/>
+  </symbol>
+
+  <symbol id="r-fresh" viewBox="0 0 400 400">
+    <use href="#r-bg"/>
+    <circle cx="200" cy="196" r="96" fill="url(#wood)"/>
+    <g fill="none" stroke="#6A4022" stroke-opacity=".5" stroke-width="2"><circle cx="200" cy="196" r="74"/><circle cx="200" cy="196" r="52"/><circle cx="200" cy="196" r="30"/></g>
+    <circle cx="200" cy="196" r="96" fill="url(#gloss)"/>
+    <rect x="186" y="292" width="28" height="44" rx="4" fill="#2A2C30"/>
+    <text x="200" y="204" font-size="22" font-weight="700" fill="#4A2A12" text-anchor="middle" font-family="Arial" opacity=".7">AIR</text>
+  </symbol>
+
+  <symbol id="r-strip" viewBox="0 0 400 400">
+    <use href="#r-bg"/>
+    <path d="M70 280c40-90 120-30 160-110s90-60 110-80" stroke="#111214" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <path d="M70 280c40-90 120-30 160-110s90-60 110-80" stroke="url(#rainbow)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="2 10"/>
+    <linearGradient id="rainbow"><stop offset="0" stop-color="#FF3B6B"/><stop offset=".35" stop-color="#FFB020"/><stop offset=".65" stop-color="#2FD3A5"/><stop offset="1" stop-color="#4B7BFF"/></linearGradient>
+    <rect x="300" y="70" width="60" height="36" rx="8" fill="#2A2C30"/>
+  </symbol>
+
+  <!-- banner scenes 1200x500 -->
+  <symbol id="s-car" viewBox="0 0 1200 500">
+    <rect width="1200" height="340" fill="url(#wallS)"/><rect y="340" width="1200" height="160" fill="url(#floorS)"/>
+    <rect x="0" y="60" width="1200" height="6" fill="#fff" opacity=".9"/><rect x="0" y="66" width="1200" height="40" fill="#fff" opacity=".25"/>
+    <g transform="translate(40 150) scale(.62)"><g>
+      <path d="M20 200c0-28 14-42 42-48l110-22 92-66c22-16 46-24 74-24h232c30 0 54 10 76 28l86 72 98 14c40 6 64 26 66 64v24c0 12-10 22-22 22H42c-12 0-22-10-22-22z" fill="url(#paintS)"/>
+      <path d="M268 54c18-12 36-18 58-18h96v80H190zM440 36h112c24 0 44 8 62 22l64 58H440z" fill="#0B0C0D"/>
+      <path d="M268 54c18-12 36-18 58-18h96v20h-110z" fill="#fff" opacity=".12"/>
+      <path d="M30 168c240-30 600-40 840-10v10C620 140 260 150 30 182z" fill="#fff" opacity=".35"/>
+      <path d="M40 226h840" stroke="#FF5B14" stroke-width="2" opacity=".6"/>
+      <g><circle cx="200" cy="246" r="62" fill="#0B0C0D"/><circle cx="200" cy="246" r="40" fill="url(#metal)"/><circle cx="200" cy="246" r="12" fill="#2A2C30"/>
+      <g stroke="#55595F" stroke-width="6"><path d="M200 210v72M164 246h72M175 221l50 50M225 221l-50 50"/></g></g>
+      <g><circle cx="730" cy="246" r="62" fill="#0B0C0D"/><circle cx="730" cy="246" r="40" fill="url(#metal)"/><circle cx="730" cy="246" r="12" fill="#2A2C30"/>
+      <g stroke="#55595F" stroke-width="6"><path d="M730 210v72M694 246h72M705 221l50 50M755 221l-50 50"/></g></g>
+      <path d="M900 170l40 6c8 2 12 8 12 16h-40z" fill="#FF5B14"/><path d="M24 174h24v20H22z" fill="#F4F6F8"/>
+    </g>
+    </g>
+    </g><ellipse cx="340" cy="352" rx="300" ry="14" fill="url(#shadow)"/>
+  </symbol>
+
+  <symbol id="s-mat" viewBox="0 0 1200 500">
+    <rect width="1200" height="500" fill="#F3E4D9"/>
+    <path d="M0 0L700 0L300 500H0z" fill="#fff" opacity=".35"/>
+    <ellipse cx="320" cy="450" rx="280" ry="26" fill="url(#shadow)"/>
+    <g transform="translate(20 30) scale(1.05) rotate(-6 200 200)"><use href="#m-mat" width="400" height="400"/></g>
+    <g transform="translate(330 150) scale(.7) rotate(8 200 200)"><use href="#m-mat" width="400" height="400"/></g>
+  </symbol>
+
+  <symbol id="s-night" viewBox="0 0 1200 500">
+    <rect width="1200" height="500" fill="url(#nightS)"/>
+    <path d="M520 250L-40 40v460L520 300z" fill="url(#beamS)"/>
+    <path d="M520 250L-40 140v260L520 280z" fill="#fff" opacity=".18"/>
+    <rect y="380" width="1200" height="120" fill="#05070A" opacity=".6"/>
+    <path d="M500 170c80-40 300-60 520-40 60 6 120 30 180 60v200H520c-20 0-34-14-34-34V214c0-20 6-34 14-44z" fill="#14171C"/>
+    <path d="M500 170c80-40 300-60 520-40" stroke="#4A5566" stroke-width="3" fill="none"/>
+    <rect x="510" y="216" width="150" height="70" rx="30" fill="#0B0D11"/>
+    <circle cx="560" cy="250" r="28" fill="url(#lampS)"/><circle cx="560" cy="250" r="12" fill="#fff"/>
+    <circle cx="620" cy="250" r="18" fill="url(#lampS)" opacity=".8"/>
+    <path d="M520 296h140" stroke="#FF5B14" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+</defs>
+</svg>
+
+<div class="ann">شحن لكل محافظات مصر · ادفع أونلاين أو عند الاستلام</div>
+<header>
+  <div class="wrap bar">
+    <a href="#top" aria-label="شيتو، الصفحة الرئيسية"><svg class="logo" role="img" aria-label="شيتو" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 454 359"><g transform="translate(32.1 10.0) rotate(-7 86.8 33.0)"><rect width="173.6" height="66.1" rx="11.0" fill="#FF5B14"/><path fill="#FF5B14" d="M107.6 65.1 L121.5 82.1 L138.8 65.1Z"/><g transform="translate(16.0 40.5)"><path fill="#0F1012" d="M31.150000000000002 -6.050000000000001Q31.150000000000002 -2.4000000000000004 30.275000000000002 1.0Q29.400000000000002 4.4 27.8 6.6000000000000005Q20.8 8.75 14.9 8.75Q8.700000000000001 8.75 5.1000000000000005 5.975Q1.5 3.2 1.5 -2.6500000000000004Q1.5 -8.450000000000001 4.7 -15.8L11.600000000000001 -13.55Q9.8 -8.450000000000001 9.8 -5.65Q9.8 -2.8000000000000003 11.4 -1.6250000000000002Q13.0 -0.45 16.150000000000002 -0.45Q18.5 -0.45 23.55 -1.25Q23.55 -1.6 23.575000000000003 -2.075Q23.6 -2.5500000000000003 23.55 -3.1500000000000004Q19.650000000000002 -3.2 17.1 -4.800000000000001Q14.55 -6.4 14.55 -9.75Q14.55 -12.75 15.725000000000001 -15.25Q16.900000000000002 -17.75 18.875 -19.175Q20.85 -20.6 23.150000000000002 -20.6Q25.700000000000003 -20.6 27.525000000000002 -18.575000000000003Q29.35 -16.55 30.25 -13.225000000000001Q31.150000000000002 -9.9 31.150000000000002 -6.050000000000001ZM22.200000000000003 -11.0Q23.400000000000002 -10.850000000000001 24.700000000000003 -10.850000000000001Q25.8 -10.850000000000001 26.3 -10.9Q25.450000000000003 -11.950000000000001 24.175000000000004 -12.625Q22.900000000000002 -13.3 21.700000000000003 -13.3Q20.8 -13.3 20.225 -12.925Q19.650000000000002 -12.55 19.650000000000002 -11.850000000000001Q19.950000000000003 -11.3 22.200000000000003 -11.0ZM25.950000000000003 -23.550000000000004Q25.0 -23.950000000000003 23.55 -24.925Q22.1 -25.9 21.400000000000002 -26.700000000000003Q20.900000000000002 -25.800000000000004 20.1 -24.85Q19.3 -23.9 18.8 -23.550000000000004Q17.8 -24.0 16.25 -25.075Q14.700000000000001 -26.15 14.05 -26.9Q14.350000000000001 -27.950000000000003 15.55 -29.700000000000003Q16.75 -31.450000000000003 17.55 -31.450000000000003Q18.35 -31.450000000000003 19.950000000000003 -30.325000000000003Q21.55 -29.200000000000003 21.900000000000002 -28.450000000000003Q22.6 -29.700000000000003 23.35 -30.575000000000003Q24.1 -31.450000000000003 24.700000000000003 -31.450000000000003Q25.5 -31.450000000000003 27.225 -30.225Q28.950000000000003 -29.0 29.1 -28.300000000000004Q29.200000000000003 -27.550000000000004 28.0 -25.85Q26.8 -24.15 25.950000000000003 -23.550000000000004ZM36.75 -16.150000000000002Q36.9 -16.8 37.525000000000006 -17.925Q38.150000000000006 -19.05 38.95 -19.975Q39.75 -20.900000000000002 40.35 -21.0Q40.900000000000006 -21.1 42.025000000000006 -20.5Q43.150000000000006 -19.900000000000002 44.125 -19.025000000000002Q45.1 -18.150000000000002 45.2 -17.650000000000002Q45.400000000000006 -16.900000000000002 44.075 -15.025000000000002Q42.75 -13.15 41.85 -12.55Q40.800000000000004 -12.950000000000001 39.10000000000001 -14.125Q37.400000000000006 -15.3 36.75 -16.150000000000002ZM49.2 -4.65Q49.2 -2.25 48.900000000000006 -1.125Q48.6 0.0 47.85 0.0Q46.5 0.0 44.150000000000006 -0.4Q43.2 2.2 41.45 6.050000000000001Q40.300000000000004 8.55 39.22500000000001 10.525Q38.150000000000006 12.5 37.900000000000006 12.8Q36.050000000000004 12.15 33.5 10.350000000000001Q31.400000000000002 8.9 30.35 7.7Q33.35 3.6 35.6 -0.35000000000000003Q38.1 -4.800000000000001 39.7 -9.75L40.150000000000006 -10.05Q42.25 -9.600000000000001 44.475 -9.450000000000001Q46.7 -9.3 47.85 -9.3Q48.650000000000006 -9.3 48.925000000000004 -8.15Q49.2 -7.0 49.2 -4.65ZM60.6 -11.15Q60.6 -8.200000000000001 60.150000000000006 -5.750000000000001Q59.7 -3.3000000000000003 58.550000000000004 -1.25Q55.1 -0.15000000000000002 47.85 0.0Q47.1 0.0 46.8 -1.125Q46.5 -2.25 46.5 -4.65Q46.5 -7.0 46.775000000000006 -8.15Q47.050000000000004 -9.3 47.85 -9.3Q51.15 -9.3 53.400000000000006 -9.5Q53.300000000000004 -12.5 52.925000000000004 -16.65Q52.550000000000004 -20.8 52.15 -24.900000000000002L51.85 -27.85L59.900000000000006 -28.3Q60.6 -16.6 60.6 -11.15ZM94.70000000000002 15.55Q91.10000000000001 16.6 87.70000000000002 16.6Q84.4 16.6 81.525 15.825000000000001Q78.65 15.05 76.50000000000001 13.600000000000001Q74.15 12.0 72.875 9.65Q71.60000000000001 7.300000000000001 71.60000000000001 4.3Q71.60000000000001 0.65 73.275 -2.35Q74.95 -5.3500000000000005 77.95 -7.6000000000000005Q78.85000000000001 -8.25 78.95 -8.3Q76.25000000000001 -12.200000000000001 76.25000000000001 -15.8Q76.25000000000001 -19.6 78.95 -22.450000000000003Q80.4 -24.0 82.47500000000001 -25.025Q84.55000000000001 -26.05 87.05000000000001 -26.35Q88.15 -26.450000000000003 88.70000000000002 -26.450000000000003Q90.35000000000001 -26.450000000000003 92.00000000000001 -26.1Q92.25000000000001 -24.85 92.25000000000001 -21.25Q92.25000000000001 -19.650000000000002 92.15 -18.85Q88.4 -18.85 86.35000000000001 -18.45Q82.85000000000001 -17.8 82.85000000000001 -16.2Q82.85000000000001 -15.0 84.50000000000001 -13.450000000000001Q85.20000000000002 -12.75 86.75000000000001 -11.75Q90.4 -12.700000000000001 93.95000000000002 -13.0L94.15 -12.8Q94.15 -10.850000000000001 93.92500000000001 -7.950000000000001Q93.70000000000002 -5.050000000000001 93.4 -4.05Q91.25000000000001 -3.9000000000000004 88.67500000000001 -3.45Q86.10000000000001 -3.0 84.15 -2.2Q81.75000000000001 -1.25 80.30000000000001 0.10000000000000009Q78.85000000000001 1.4500000000000002 78.85000000000001 3.2Q78.85000000000001 5.45 81.35000000000001 6.6Q83.85000000000001 7.75 88.45000000000002 7.75Q90.60000000000001 7.75 93.70000000000002 7.3500000000000005Q94.00000000000001 8.4 94.37500000000001 11.275Q94.75000000000001 14.15 94.70000000000002 15.55ZM109.75 -4.65Q109.75 -2.25 109.45 -1.125Q109.15 0.0 108.4 0.0Q105.65 0.0 103.075 -0.35000000000000003Q100.5 -0.7000000000000001 98.75 -1.4500000000000002Q98.3 -3.25 98.0 -17.7L97.7 -27.85L105.75 -28.3Q106.2 -20.85 106.2 -14.600000000000001Q106.2 -12.700000000000001 106.10000000000001 -9.5Q107.35000000000001 -9.3 108.4 -9.3Q109.2 -9.3 109.475 -8.15Q109.75 -7.0 109.75 -4.65ZM129.3 -4.65Q129.3 -2.25 129.0 -1.125Q128.70000000000002 0.0 127.95 0.0Q122.85000000000001 0.0 120.2 -3.5H119.75Q118.7 -2.0 116.80000000000001 -1.25Q114.95 -0.5 113.15 -0.25Q111.35000000000001 0.0 108.4 0.0Q107.65 0.0 107.35000000000001 -1.125Q107.05000000000001 -2.25 107.05000000000001 -4.65Q107.05000000000001 -7.0 107.32500000000002 -8.15Q107.60000000000001 -9.3 108.4 -9.3Q111.15 -9.3 113.0 -9.65Q114.85000000000001 -10.0 116.35000000000001 -11.15Q117.85000000000001 -12.3 118.80000000000001 -14.600000000000001L123.0 -13.950000000000001Q122.95 -13.55 122.95 -12.850000000000001Q122.95 -10.75 124.05000000000001 -10.025Q125.15 -9.3 127.95 -9.3Q128.75 -9.3 129.025 -8.15Q129.3 -7.0 129.3 -4.65ZM123.15 -18.1Q122.20000000000002 -18.5 120.75000000000001 -19.475Q119.30000000000001 -20.45 118.60000000000001 -21.25Q118.10000000000001 -20.35 117.30000000000001 -19.4Q116.50000000000001 -18.45 116.00000000000001 -18.1Q115.00000000000001 -18.55 113.45000000000002 -19.625Q111.9 -20.7 111.25000000000001 -21.45Q111.55000000000001 -22.5 112.75000000000001 -24.25Q113.95000000000002 -26.0 114.75000000000001 -26.0Q115.55000000000001 -26.0 117.15 -24.875Q118.75000000000001 -23.75 119.10000000000001 -23.0Q119.80000000000001 -24.25 120.55000000000001 -25.125Q121.30000000000001 -26.0 121.9 -26.0Q122.70000000000002 -26.0 124.42500000000001 -24.775Q126.15 -23.55 126.30000000000001 -22.85Q126.4 -22.1 125.20000000000002 -20.4Q124.00000000000001 -18.7 123.15 -18.1ZM140.05 -10.55Q140.05 -7.8500000000000005 139.525 -5.45Q139.0 -3.0500000000000003 138.0 -1.4500000000000002Q133.45 0.0 127.95 0.0Q127.2 0.0 126.9 -1.125Q126.60000000000001 -2.25 126.60000000000001 -4.65Q126.60000000000001 -7.0 126.875 -8.15Q127.15 -9.3 127.95 -9.3Q131.1 -9.3 132.8 -9.75Q132.3 -11.850000000000001 131.1 -15.25L139.15 -17.1Q140.05 -14.25 140.05 -10.55ZM136.4 6.8500000000000005Q136.6 7.6000000000000005 135.27499999999998 9.475000000000001Q133.95 11.350000000000001 133.05 11.950000000000001Q132.0 11.55 130.3 10.375Q128.6 9.200000000000001 127.95 8.35Q128.1 7.7 128.725 6.575Q129.35 5.45 130.14999999999998 4.525Q130.95 3.6 131.55 3.5Q132.1 3.4000000000000004 133.225 4.0Q134.35 4.6000000000000005 135.325 5.4750000000000005Q136.3 6.3500000000000005 136.4 6.8500000000000005Z"/></g></g><g transform="translate(27.0 235.2) skewX(-8)"><path fill="#0F1012" d="M84.2 -18.6Q84.2 -9.0 83.0 -4.5Q81.80000000000001 0.0 78.80000000000001 0.0Q71.4 0.0 63.2 -1.2000000000000002Q58.2 13.4 50.2 26.7Q42.2 40.0 34.2 49.6Q27.8 47.2 18.3 40.900000000000006Q8.8 34.6 4.0 29.200000000000003Q4.6000000000000005 28.400000000000002 5.5 27.6Q6.4 26.8 7.2 25.8Q24.0 8.4 32.4 -4.2Q20.6 -6.800000000000001 12.600000000000001 -14.100000000000001Q4.6000000000000005 -21.400000000000002 4.6000000000000005 -32.4Q4.6000000000000005 -42.2 10.0 -52.5Q15.4 -62.800000000000004 23.7 -69.5Q32.0 -76.2 40.2 -76.2Q49.0 -76.2 55.400000000000006 -70.6Q61.800000000000004 -65.0 65.3 -56.2Q68.8 -47.400000000000006 69.4 -37.6Q75.8 -37.2 78.80000000000001 -37.2Q82.0 -37.2 83.1 -32.6Q84.2 -28.0 84.2 -18.6Z M35.4 -36.6Q40.2 -36.0 45.400000000000006 -36.0Q49.800000000000004 -36.0 51.800000000000004 -36.2Q48.400000000000006 -40.400000000000006 43.300000000000004 -43.10000000000001Q38.2 -45.800000000000004 33.4 -45.800000000000004Q29.8 -45.800000000000004 27.5 -44.300000000000004Q25.200000000000003 -42.800000000000004 25.200000000000003 -40.0Q26.400000000000002 -37.800000000000004 35.4 -36.6Z M162.40000000000003 -18.6Q162.40000000000003 -9.0 161.20000000000002 -4.5Q160.0 0.0 157.0 0.0Q136.60000000000002 0.0 126.00000000000001 -14.0H124.20000000000002Q120.00000000000001 -8.0 112.4 -5.0Q105.00000000000001 -2.0 97.80000000000001 -1.0Q90.60000000000001 0.0 78.80000000000001 0.0Q75.80000000000001 0.0 74.60000000000001 -4.5Q73.4 -9.0 73.4 -18.6Q73.4 -28.0 74.5 -32.6Q75.60000000000001 -37.2 78.80000000000001 -37.2Q89.80000000000001 -37.2 97.20000000000002 -38.6Q104.60000000000001 -40.0 110.60000000000002 -44.6Q116.60000000000002 -49.2 120.4 -58.400000000000006L137.20000000000002 -55.800000000000004Q137.0 -54.2 137.0 -51.400000000000006Q137.0 -43.0 141.4 -40.1Q145.8 -37.2 157.0 -37.2Q160.20000000000002 -37.2 161.3 -32.6Q162.40000000000003 -28.0 162.40000000000003 -18.6Z M240.60000000000002 -18.6Q240.60000000000002 -9.0 239.4 -4.5Q238.2 0.0 235.2 0.0Q214.8 0.0 204.2 -14.0H202.4Q198.2 -8.0 190.6 -5.0Q183.2 -2.0 176.0 -1.0Q168.8 0.0 157.0 0.0Q154.0 0.0 152.8 -4.5Q151.6 -9.0 151.6 -18.6Q151.6 -28.0 152.7 -32.6Q153.8 -37.2 157.0 -37.2Q168.0 -37.2 175.4 -38.6Q182.8 -40.0 188.8 -44.6Q194.8 -49.2 198.6 -58.400000000000006L215.4 -55.800000000000004Q215.2 -54.2 215.2 -51.400000000000006Q215.2 -43.0 219.6 -40.1Q224.0 -37.2 235.2 -37.2Q238.4 -37.2 239.5 -32.6Q240.60000000000002 -28.0 240.60000000000002 -18.6Z M384.20000000000005 -42.0Q384.20000000000005 -31.400000000000002 382.1 -21.8Q380.0 -12.200000000000001 376.0 -5.800000000000001Q362.40000000000003 0.6000000000000001 349.6 0.6000000000000001Q340.20000000000005 0.6000000000000001 332.90000000000003 -3.1000000000000005Q325.6 -6.800000000000001 321.20000000000005 -14.0H319.40000000000003Q315.0 -6.800000000000001 308.1 -2.9000000000000004Q301.20000000000005 1.0 292.8 1.0Q285.0 1.0 278.1 -2.5Q271.20000000000005 -6.0 267.20000000000005 -12.0H265.40000000000003Q258.8 -4.6000000000000005 251.90000000000003 -2.3000000000000003Q245.00000000000003 0.0 235.20000000000002 0.0Q232.20000000000002 0.0 231.0 -4.5Q229.8 -9.0 229.8 -18.6Q229.8 -28.0 230.90000000000003 -32.6Q232.00000000000003 -37.2 235.20000000000002 -37.2Q243.4 -37.2 248.90000000000003 -38.300000000000004Q254.40000000000003 -39.400000000000006 259.0 -44.10000000000001Q263.6 -48.800000000000004 264.8 -58.800000000000004H281.40000000000003Q282.40000000000003 -36.0 295.8 -36.0Q302.6 -36.0 307.90000000000003 -41.400000000000006Q313.20000000000005 -46.800000000000004 315.8 -58.400000000000006L332.6 -55.800000000000004Q332.20000000000005 -52.2 332.20000000000005 -50.6Q332.20000000000005 -35.2 345.20000000000005 -35.2Q349.40000000000003 -35.2 355.8 -37.0Q354.0 -44.6 351.5 -52.0Q349.0 -59.400000000000006 348.40000000000003 -61.0L380.40000000000003 -68.4Q384.20000000000005 -57.0 384.20000000000005 -42.0Z"/><circle cx="102.0" cy="-88.2" r="17.0" fill="#FF5B14"/><circle cx="138.7" cy="-88.2" r="17.0" fill="#FF5B14"/><circle cx="168.8" cy="29.8" r="17.0" fill="#FF5B14"/><circle cx="205.5" cy="29.8" r="17.0" fill="#FF5B14"/><circle cx="313.7" cy="-116.2" r="17.0" fill="#FF5B14"/><circle cx="297.6" cy="-88.1" r="17.0" fill="#FF5B14"/><circle cx="334.3" cy="-88.1" r="17.0" fill="#FF5B14"/></g><g transform="translate(276.3 334.8) skewX(-8)"><path fill="#55595F" d="M22.678 -16.592000000000002V-16.184H15.64V-16.32Q15.64 -17.34 14.892000000000001 -18.020000000000003Q14.144000000000002 -18.700000000000003 12.614 -18.700000000000003Q11.118 -18.700000000000003 10.319 -18.258000000000003Q9.520000000000001 -17.816000000000003 9.520000000000001 -17.17Q9.520000000000001 -16.252000000000002 10.608 -15.810000000000002Q11.696000000000002 -15.368 14.110000000000001 -14.892000000000001Q16.932000000000002 -14.314000000000002 18.751 -13.685000000000002Q20.57 -13.056000000000001 21.93 -11.628Q23.290000000000003 -10.200000000000001 23.324 -7.752000000000001Q23.324 -3.604 20.519000000000002 -1.598Q17.714000000000002 0.40800000000000003 13.022 0.40800000000000003Q7.548000000000001 0.40800000000000003 4.505000000000001 -1.4280000000000002Q1.4620000000000002 -3.2640000000000002 1.4620000000000002 -7.922000000000001H8.568000000000001Q8.568000000000001 -6.154000000000001 9.486 -5.559000000000001Q10.404 -4.964 12.342 -4.964Q13.770000000000001 -4.964 14.705000000000002 -5.2700000000000005Q15.64 -5.5760000000000005 15.64 -6.5280000000000005Q15.64 -7.378 14.603000000000002 -7.803Q13.566 -8.228 11.22 -8.704Q8.364 -9.316 6.494000000000001 -9.979000000000001Q4.6240000000000006 -10.642000000000001 3.2300000000000004 -12.172Q1.836 -13.702000000000002 1.836 -16.32Q1.836 -20.162000000000003 4.811 -21.981Q7.7860000000000005 -23.8 12.342 -23.8Q16.830000000000002 -23.8 19.720000000000002 -21.981Q22.610000000000003 -20.162000000000003 22.678 -16.592000000000002ZM49.64 0.0V-8.874H41.378V0.0H33.864000000000004V-23.392000000000003H41.378V-14.858H49.64V-23.392000000000003H57.154V0.0ZM68.986 -23.392000000000003H89.21600000000001V-17.782H76.5V-14.552000000000001H87.38V-9.180000000000001H76.5V-5.61H89.45400000000001V0.0H68.986ZM113.79800000000002 -17.408V0.0H106.28400000000002V-17.408H98.60000000000001V-23.392000000000003H121.44800000000001V-17.408ZM154.80200000000002 -11.696000000000002Q154.80200000000002 -5.78 151.50400000000002 -2.686Q148.20600000000002 0.40800000000000003 142.15400000000002 0.40800000000000003Q136.10200000000003 0.40800000000000003 132.82100000000003 -2.669Q129.54000000000002 -5.746 129.54000000000002 -11.696000000000002Q129.54000000000002 -17.646 132.82100000000003 -20.723Q136.10200000000003 -23.8 142.15400000000002 -23.8Q148.20600000000002 -23.8 151.50400000000002 -20.706000000000003Q154.80200000000002 -17.612000000000002 154.80200000000002 -11.696000000000002ZM137.22400000000002 -12.784V-10.608Q137.22400000000002 -8.126000000000001 138.48200000000003 -6.664000000000001Q139.74 -5.202 142.15400000000002 -5.202Q144.568 -5.202 145.84300000000002 -6.664000000000001Q147.11800000000002 -8.126000000000001 147.11800000000002 -10.608V-12.784Q147.11800000000002 -15.266000000000002 145.84300000000002 -16.728Q144.568 -18.19 142.15400000000002 -18.19Q139.74 -18.19 138.48200000000003 -16.728Q137.22400000000002 -15.266000000000002 137.22400000000002 -12.784Z"/></g></svg></a>
+    <div class="hsearch"><svg><use href="#i-search"/></svg><input id="hq" type="search" placeholder="ابحث عن منتج أو طراز سيارة" aria-label="بحث"></div>
+    <div class="icons">
+      <a class="ib" id="hWa" href="#" aria-label="واتساب"><svg><use href="#i-wa"/></svg></a>
+      <button class="ib" id="openCart" aria-label="السلة"><svg><use href="#i-bag"/></svg><b id="count">0</b></button>
+    </div>
+  </div>
+  <nav class="wrap nav" id="nav" aria-label="الأقسام"></nav>
+</header>
+
+<main id="top">
+<section class="wrap hero">
+  <div class="slider" aria-roledescription="carousel" aria-label="العروض">
+    <div class="slides" id="slides">
+      <div class="slide light" aria-label="1 من 3">
+        <svg class="scene" viewBox="0 0 1200 500" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><use href="#s-car"/></svg>
+        <div class="scopy"><span class="tag">خدمة في المحل</span><h1>احمِ طلاء سيارتك بأفلام PPF</h1><p>فيلم شفاف يحمي من الخدوش وارتطام الحصى وأشعة الشمس، ويحافظ على لمعان السيارة لسنوات.</p><a class="btn pri" data-wa="svc0" href="#">اطلب سعر الحماية</a></div>
+      </div>
+      <div class="slide light" aria-label="2 من 3">
+        <svg class="scene" viewBox="0 0 1200 500" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><use href="#s-mat"/></svg>
+        <div class="scopy"><span class="tag">مقاسة على طراز سيارتك</span><h2>دواسات 5D جلد بتفصيل دقيق</h2><p>تغطي الأرضية بالكامل وتُنظَّف بسهولة. اختر سيارتك لتظهر لك الدواسات المناسبة لها.</p><a class="btn dark" href="#shop" data-cat="دواسات أرضية">تسوّق الدواسات</a></div>
+      </div>
+      <div class="slide darkS" aria-label="3 من 3">
+        <svg class="scene" viewBox="0 0 1200 500" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><use href="#s-night"/></svg>
+        <div class="scopy"><span class="tag">إضاءة</span><h2>رؤية أوضح ليلًا بمصابيح LED</h2><p>مصابيح أمامية وإضاءة داخلية بأحجام مختلفة، ونساعدك في اختيار المقاس المناسب لسيارتك.</p><a class="btn pri" href="#shop" data-cat="الإضاءة">تسوّق الإضاءة</a></div>
+      </div>
+    </div>
+    <div class="pips" id="pips"><button aria-label="البانر 1" class="on"></button><button aria-label="البانر 2"></button><button aria-label="البانر 3"></button></div>
+    <div class="sctl"><button id="prev" aria-label="السابق">→</button><button id="next" aria-label="التالي">←</button></div>
+  </div>
+  <form class="finder" id="finder">
+    <h3>اختر سيارتك<small>لتظهر لك المنتجات المناسبة لها</small></h3>
+    <div class="fld"><label for="fMake">الشركة</label><select id="fMake"></select></div>
+    <div class="fld"><label for="fModel">الطراز</label><select id="fModel" disabled></select></div>
+    <div class="fld"><label for="fYear">سنة الصنع</label><select id="fYear" disabled></select></div>
+    <button class="btn dark" id="fGo" disabled>اعرض المنتجات</button>
+  </form>
+</section>
+
+<section class="wrap sec" aria-labelledby="catsH">
+  <div class="sh"><h2 id="catsH">تسوّق حسب القسم</h2></div>
+  <div class="cats" id="cats"></div>
+</section>
+
+<section class="wrap sec" aria-labelledby="popH" id="popSec">
+  <div class="sh"><div><h2 id="popH">الأكثر طلبًا</h2></div><div class="railctl"><button data-rail="pop" data-d="1" aria-label="السابق">→</button><button data-rail="pop" data-d="-1" aria-label="التالي">←</button></div></div>
+  <div class="rail" id="pop"></div>
+</section>
+
+<section class="wrap sec" aria-labelledby="saleH" id="saleSec">
+  <div class="sh"><div><h2 id="saleH">عروض لفترة محدودة</h2></div><a class="more" href="#shop" data-sale="1">عرض كل العروض</a></div>
+  <div class="rail" id="sale"></div>
+</section>
+
+<section class="wrap sec" id="services" aria-labelledby="svcH">
+  <div class="svcwrap">
+    <h2 id="svcH">الحماية والتغليف في المحل</h2>
+    <p style="color:var(--muted);margin:6px 0 0">يختلف السعر حسب طراز السيارة وحجمها، فنرسله لك بعد معرفة سيارتك.</p>
+    <div class="svc" id="svc"></div>
+    <div class="steps">
+      <div><p style="margin:0"><b>أرسل طراز سيارتك</b><span>عبر واتساب مع الخدمة التي تريدها.</span></p></div>
+      <div><p style="margin:0"><b>نرسل لك السعر والموعد</b><span>مع نوع الفيلم ومدة الضمان.</span></p></div>
+      <div><p style="margin:0"><b>استلم سيارتك</b><span>في الموعد المتفق عليه من المحل.</span></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap sec" id="shop" aria-labelledby="shopH">
+  <div class="sh"><div><h2 id="shopH">كل الإكسسوارات</h2></div></div>
+  <div class="mycar" id="mycar"><svg width="20" height="20" style="color:var(--ok)"><use href="#i-check"/></svg><span id="mycarT"></span><button id="clearCar">تغيير السيارة</button></div>
+  <div class="tools">
+    <div class="chips" id="chips" role="group" aria-label="الأقسام"></div>
+    <label class="chk"><input type="checkbox" id="avail"> المتوفر فقط</label>
+    <label class="chk"><input type="checkbox" id="onlySale"> العروض فقط</label>
+    <select id="sort" aria-label="الترتيب"><option value="pop">الأكثر طلبًا</option><option value="low">السعر: من الأقل</option><option value="high">السعر: من الأعلى</option></select>
+    <span class="count" id="count2"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="wrap sec" aria-label="مميزات الشراء">
+  <div class="prom">
+    <div><svg><use href="#i-check"/></svg><p style="margin:0"><b>ادفع بالطريقة التي تناسبك</b><span>بطاقة أو محفظة إلكترونية أونلاين، أو نقدًا عند الاستلام.</span></p></div>
+    <div><svg><use href="#i-ruler"/></svg><p style="margin:0"><b>مناسب لسيارتك</b><span>كل منتج مكتوب عليه الطرازات التي يناسبها.</span></p></div>
+    <div><svg><use href="#i-chat"/></svg><p style="margin:0"><b>شحن واضح من البداية</b><span>تظهر لك تكلفة الشحن ومدة التوصيل قبل إتمام الطلب.</span></p></div>
+  </div>
+</section>
+
+<section class="wrap sec">
+  <div class="req"><div><h2 style="font-size:22px">لم تجد ما يناسب سيارتك؟</h2><p>أرسل لنا طراز سيارتك وما تبحث عنه، وسنبحث لك عنه.</p></div><a class="btn pri" id="reqWa" href="#">اطلب منتجًا</a></div>
+</section>
+</main>
+
+<footer id="contact">
+  <div class="wrap fgrid">
+    <div><h4>شيتو</h4><p>إكسسوارات السيارات وأفلام الحماية والتغليف في الزرقا، دمياط. يعرفنا عملاؤنا باسم «بتاع اللزق».</p></div>
+    <div><h4>الأقسام</h4><ul id="fcats"></ul></div>
+    <div><h4>الخدمات</h4><ul><li><a href="#services">حماية PPF</a></li><li><a href="#services">تغليف وتغيير لون</a></li><li><a href="#services">تظليل الزجاج</a></li></ul></div>
+    <div><h4>تواصل معنا</h4><p>واتساب: <span class="num" id="waText"></span></p><p id="addrT">الزرقا، محافظة دمياط</p><p><a id="mapA" href="https://maps.google.com/?q=الزرقا+دمياط">افتح الموقع على الخريطة</a></p><p id="hoursT" hidden></p></div>
+  </div>
+  <div class="wrap copy">شيتو · بتاع اللزق</div>
+</footer>
+
+<a class="fab" id="fab" href="#" aria-label="تواصل عبر واتساب"><svg><use href="#i-wa"/></svg></a>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastGo">عرض السلة</button></div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" aria-label="السلة" id="drawer" data-step="cart">
+  <div class="dh"><button class="back" id="back" aria-label="رجوع">→</button><h2 id="dTitle">السلة</h2><button class="x" id="closeCart" aria-label="إغلاق">×</button></div>
+  <ol class="prog" aria-label="خطوات الطلب"><li data-s="cart">السلة</li><li data-s="checkout">البيانات والدفع</li><li data-s="done">التأكيد</li></ol>
+
+  <div class="view v-cart">
+    <div class="items" id="items"></div>
+    <div class="sum" id="sumCart">
+      <div class="fld"><label for="gov">التوصيل إلى</label><select id="gov"></select></div>
+      <div class="row"><span>المجموع الفرعي</span><span id="sub">0 جنيه</span></div>
+      <div class="row"><span>الشحن <small id="eta"></small></span><span id="ship">اختر المحافظة</span></div>
+      <div class="row big"><span>الإجمالي</span><span id="total">0 جنيه</span></div>
+      <button class="btn pri" id="toCheckout">إتمام الطلب</button>
+    </div>
+  </div>
+
+  <form class="view v-checkout" id="orderForm" novalidate>
+    <div class="items">
+      <fieldset><legend>بياناتك</legend>
+        <label for="cname">الاسم بالكامل</label><input id="cname" autocomplete="name" required><span class="err" id="e-cname">اكتب اسمك.</span>
+        <label for="cphone">رقم الموبايل</label><input id="cphone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" required><span class="err" id="e-cphone">اكتب رقم موبايل مصري صحيح من 11 رقمًا يبدأ بـ 01.</span>
+      </fieldset>
+      <fieldset><legend>طريقة الاستلام</legend>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="dm" value="ship" checked><span><b>توصيل للعنوان</b><small id="dmShip">حسب المحافظة</small></span></label>
+          <label class="opt" id="optPickup"><input type="radio" name="dm" value="pickup"><span><b>استلام من المحل</b><small>الزرقا، دمياط · بدون شحن</small></span></label>
+        </div>
+        <div id="addr">
+          <label for="gov2">المحافظة</label><select id="gov2" required></select><span class="err" id="e-gov2">اختر المحافظة.</span>
+          <label for="ccity">المدينة أو المنطقة</label><input id="ccity" autocomplete="address-level2" required><span class="err" id="e-ccity">اكتب المدينة أو المنطقة.</span>
+          <label for="caddr">العنوان بالتفصيل</label><input id="caddr" autocomplete="street-address" placeholder="الشارع، رقم العمارة، علامة مميزة" required><span class="err" id="e-caddr">اكتب العنوان ليصل المندوب بسهولة.</span>
+        </div>
+      </fieldset>
+      <fieldset><legend>طريقة الدفع</legend>
+        <div class="opts">
+          <label class="opt" id="optOnline"><input type="radio" name="pm" value="online"><span><b>الدفع أونلاين</b><small>بطاقة بنكية أو محفظة إلكترونية</small><i class="pays"><em>Visa</em><em>Mastercard</em><em>Meeza</em><em>محفظة</em></i></span></label>
+          <label class="opt" id="optCod"><input type="radio" name="pm" value="cod"><span><b id="codT">الدفع عند الاستلام</b><small id="codS">نقدًا للمندوب عند وصول الطلب</small></span></label>
+        </div>
+      </fieldset>
+      <label for="cnote">ملاحظات على الطلب <span style="color:var(--muted)">(اختياري)</span></label><input id="cnote">
+    </div>
+    <div class="sum">
+      <div class="row"><span>المجموع الفرعي</span><span id="sub2"></span></div>
+      <div class="row"><span>الشحن</span><span id="ship2"></span></div>
+      <div class="row" id="codRow" hidden><span>رسوم الدفع عند الاستلام</span><span id="codFee"></span></div>
+      <div class="row big"><span>الإجمالي</span><span id="total2"></span></div>
+      <p class="err on" id="orderErr" role="alert" hidden></p>
+      <button class="btn pri" id="place">تأكيد الطلب</button>
+      <small class="hint" id="payHint"></small>
+    </div>
+  </form>
+
+  <div class="view v-done">
+    <div class="items done" id="doneBox"></div>
+  </div>
+</aside>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج"><button class="x mclose" id="closeModal" aria-label="إغلاق">×</button><div id="mbody"></div></div>
+
+<script>
+{
+let SHOP = { whatsapp: "201000699970", whatsappText: "0100 069 9970" };
+const CATS = [
+  {n:"دواسات أرضية",i:"mat"},{n:"فرش الصندوق",i:"trunk"},{n:"كسوة المقاعد",i:"seat"},{n:"عجلة القيادة",i:"wheel"},
+  {n:"الإضاءة",i:"light"},{n:"الشاشات والكاميرات",i:"screen"},{n:"المعطرات",i:"fresh"}];
+const VEH = {
+  "Toyota":["Corolla","Yaris","Fortuner"],"Hyundai":["Elantra","Accent","Tucson"],"Kia":["Cerato","Sportage","Pegas"],
+  "Nissan":["Sunny","Sentra","Qashqai"],"Chevrolet":["Optra","Aveo"],"MG":["ZS","MG5"],"Mitsubishi":["Lancer","Attrage"],"Skoda":["Octavia"],"Renault":["Logan"]};
+// fits: null = all cars; otherwise make/model/year range
+// placeholder picture per category, used only until a product has its own photo
+const CAT_IMG = {"دواسات أرضية":"mat","فرش الصندوق":"trunk","كسوة المقاعد":"seat","عجلة القيادة":"wheel","الإضاءة":"led","الشاشات والكاميرات":"screen","المعطرات":"fresh"};
+let PRODUCTS = [];
+const SERVICES = [
+  {i:"shield",name:"حماية PPF كاملة",d:"فيلم شفاف يغطي الطلاء بالكامل ويحميه من الخدوش وارتطام الحصى وأشعة الشمس.",meta:"المدة: 3 أيام تقريبًا"},
+  {i:"shield",name:"حماية PPF للواجهة",d:"الكبوت والصدامات والمرايا والفوانيس، أكثر الأجزاء تعرضًا للخدوش.",meta:"المدة: يوم واحد تقريبًا"},
+  {i:"wrap",name:"تغليف وتغيير لون",d:"لون جديد أو تشطيب مطفي أو كروم دون دهان، والطلاء الأصلي محمي تحته.",meta:"المدة حسب حجم السيارة"},
+  {i:"tint",name:"تظليل الزجاج",d:"تظليل بدرجات مختلفة يخفّض حرارة المقصورة ويحمي الفرش.",meta:"المدة: بضع ساعات"},
+];
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => Number(n).toLocaleString("en-US") + " جنيه";
+const wa = t => `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(t)}`;
+const ico = (i, c = "") => `<svg class="${c}" viewBox="0 0 48 48"><use href="#i-${i}"/></svg>`;
+const pic = (p, c = "pimg") => p.photo ? `<img class="${c}" src="${esc(p.photo)}" alt="${esc(p.name)}" style="object-fit:cover">` : `<svg class="${c}" viewBox="0 0 400 400" role="img" aria-label="${esc(p.name)}"><use href="#r-${CAT_IMG[p.cat] || "mat"}"/></svg>`;
+const catIcon = n => (CATS.find(c => c.n === n) || {i:"mat"}).i;
+const st = p => p.qty <= 0 ? "out" : p.res ? "res" : p.qty === 1 ? "last" : "ok";
+const buyable = p => st(p) === "ok" || st(p) === "last";
+const fitsText = f => f ? `${f.make} ${f.model} ${f.y1}-${f.y2}` : "يناسب جميع السيارات";
+const pct = p => p.old && p.old > p.price ? Math.round((1 - p.price / p.old) * 100) : 0;
+const store = {get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d } catch(e){ return d } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)) } catch(e){} }};
+
+let cart = store.get("sheto-cart", {}), car = store.get("sheto-car", null);
+let cat = "الكل", q = "", sort = "pop";
+const fitsCar = p => !car || !p.fits || (p.fits.make === car.make && p.fits.model === car.model && car.year >= p.fits.y1 && car.year <= p.fits.y2);
+
+function card(p) {
+  const s = st(p), d = pct(p), n = cart[p.code] || 0;
+  const badges = (d ? `<span class="badge b-sale">خصم ${d}%</span>` : "") + (s === "out" ? '<span class="badge b-out">نفدت الكمية</span>' : s === "res" ? '<span class="badge b-res">محجوز حاليًا</span>' : s === "last" ? '<span class="badge b-last">آخر قطعة</span>' : "");
+  const action = buyable(p) ? `<button class="btn pri" data-add="${esc(p.code)}" ${n >= p.qty ? "disabled" : ""}>${n >= p.qty ? "أضفت كل الكمية" : "إضافة سريعة"}</button>` : `<a class="btn" href="${wa(s === "out" ? `السلام عليكم، أرجو إبلاغي عند توفر ${p.name} (${p.code}).` : `السلام عليكم، هل ما زال ${p.name} (${p.code}) محجوزًا؟`)}">${s === "out" ? "أبلغني عند توفره" : "استفسر عنه"}</a>`;
+  const fitLine = car && p.fits ? `<span class="fit yes">مناسب لسيارتك</span>` : `<span class="fit">${esc(fitsText(p.fits))}</span>`;
+  return `<article class="card ${s === "out" ? "out" : ""}" data-open="${esc(p.code)}" tabindex="0" aria-label="${esc(p.name)}">
+    <div class="ph">${pic(p)}<div class="bd">${badges}</div><div class="qa">${action.replace('class="btn', 'style="width:100%" class="btn')}</div></div>
+    <div class="cb"><h3>${esc(p.name)}</h3>${fitLine}<div class="price ${d ? "sale" : ""}"><b>${money(p.price)}</b>${d ? `<s>${money(p.old)}</s>` : ""}</div>${action.replace('class="btn', 'class="mbtn btn')}</div></article>`;
+}
+function renderRails() {
+  const vis = PRODUCTS.filter(fitsCar);
+  $("#popSec").hidden = !PRODUCTS.length;
+  $("#saleSec").hidden = !PRODUCTS.some(p => pct(p));
+  $("#pop").innerHTML = [...vis].sort((a, b) => b.pop - a.pop).slice(0, 8).map(card).join("");
+  const sales = vis.filter(p => pct(p));
+  $("#sale").innerHTML = sales.length ? sales.map(card).join("") : '<div class="empty">لا توجد عروض لسيارتك حاليًا.</div>';
+}
+function renderGrid() {
+  const only = $("#avail").checked, os = $("#onlySale").checked;
+  let list = PRODUCTS.filter(p => fitsCar(p) && (cat === "الكل" || p.cat === cat) && (!q || (p.name + " " + fitsText(p.fits) + " " + p.cat).toLowerCase().includes(q.toLowerCase())) && (!only || buyable(p)) && (!os || pct(p)));
+  list.sort((a, b) => sort === "low" ? a.price - b.price : sort === "high" ? b.price - a.price : (buyable(b) - buyable(a)) || b.pop - a.pop);
+  $("#count2").textContent = PRODUCTS.length ? `${list.length} منتج` : "";
+  $("#grid").innerHTML = !PRODUCTS.length ? `<div class="empty"><b style="color:var(--ink);font-size:18px">المنتجات قريبًا</b><br>نجهّز الإكسسوارات الآن. اسألنا عن أي منتج تبحث عنه عبر واتساب.<br><a class="more" href="${wa("السلام عليكم، أبحث عن: ")}">تواصل معنا</a></div>` : list.length ? list.map(card).join("") : `<div class="empty">لا توجد منتجات تطابق اختيارك.<br><a class="more" href="${wa("السلام عليكم، أبحث عن: " + (q || cat) + (car ? `\nالسيارة: ${car.make} ${car.model} ${car.year}` : ""))}">اسألنا عنه عبر واتساب</a></div>`;
+  $("#chips").innerHTML = ["الكل", ...CATS.map(c => c.n)].map(c => `<button class="chip" data-chip="${esc(c)}" aria-pressed="${c === cat}">${esc(c)}</button>`).join("");
+}
+function renderCar() {
+  $("#mycar").classList.toggle("on", !!car);
+  if (car) $("#mycarT").textContent = `تعرض المنتجات المناسبة لـ ${car.make} ${car.model} ${car.year} والمنتجات التي تناسب جميع السيارات.`;
+}
+function renderAll() { renderRails(); renderGrid(); renderCar(); renderCart(); }
+
+// finder
+const opt = (arr, ph) => `<option value="">${ph}</option>` + arr.map(v => `<option>${esc(v)}</option>`).join("");
+$("#fMake").innerHTML = opt(Object.keys(VEH), "اختر الشركة");
+$("#fModel").innerHTML = opt([], "اختر الطراز"); $("#fYear").innerHTML = opt([], "اختر السنة");
+$("#fMake").onchange = e => { const m = e.target.value; $("#fModel").innerHTML = opt(m ? VEH[m] : [], "اختر الطراز"); $("#fModel").disabled = !m; $("#fYear").disabled = true; $("#fYear").innerHTML = opt([], "اختر السنة"); $("#fGo").disabled = true; };
+$("#fModel").onchange = e => { const y = []; for (let i = 2026; i >= 2008; i--) y.push(i); $("#fYear").innerHTML = opt(e.target.value ? y : [], "اختر السنة"); $("#fYear").disabled = !e.target.value; $("#fGo").disabled = true; };
+$("#fYear").onchange = e => { $("#fGo").disabled = !e.target.value; };
+$("#finder").onsubmit = e => { e.preventDefault(); car = { make: $("#fMake").value, model: $("#fModel").value, year: +$("#fYear").value }; store.set("sheto-car", car); renderAll(); $("#shop").scrollIntoView(); };
+$("#clearCar").onclick = () => { car = null; store.set("sheto-car", null); renderAll(); $("#fMake").focus(); window.scrollTo({ top: 0 }); };
+
+// categories
+$("#cats").innerHTML = CATS.map(c => `<button class="cat" data-cat="${esc(c.n)}">${ico(c.i)}${esc(c.n)}</button>`).join("") + `<a class="cat" href="#services" style="text-decoration:none">${ico("shield")}الحماية والتغليف</a>`;
+$("#nav").innerHTML = `<button data-cat="الكل">كل المنتجات</button>` + CATS.map(c => `<button data-cat="${esc(c.n)}">${esc(c.n)}</button>`).join("") + `<a class="hl" href="#services">الحماية والتغليف</a><a href="#contact">تواصل معنا</a>`;
+$("#fcats").innerHTML = CATS.map(c => `<li><a href="#shop" data-cat="${esc(c.n)}">${esc(c.n)}</a></li>`).join("");
+
+// shipping and payment: loaded from the "settings" table
+let SHIP = [], COD_FEE = 0, CFG = { online: false, cod: true, pickup: true };
+const zoneOf = g => SHIP.find(z => z.g.includes(g));
+let gov = store.get("sheto-gov", ""), dm = "ship", pm = "cod";
+function buildCheckoutOptions() {
+  const govOpts = '<option value="">اختر المحافظة</option>' + SHIP.map(z => `<optgroup label="${esc(z.z)} · ${z.fee} جنيه">` + z.g.map(g => `<option>${esc(g)}</option>`).join("") + "</optgroup>").join("");
+  $("#gov").innerHTML = $("#gov2").innerHTML = govOpts;
+  if (gov && !zoneOf(gov)) gov = "";
+  $("#optOnline").hidden = !CFG.online; $("#optCod").hidden = !CFG.cod; $("#optPickup").hidden = !CFG.pickup;
+  pm = CFG.cod ? "cod" : "online";
+  const r = $(`input[name=pm][value=${pm}]`); if (r) r.checked = true;
+  $("input[name=dm][value=ship]").checked = true; dm = "ship";
+}
+const lines = () => Object.entries(cart).map(([c, n]) => ({ p: PRODUCTS.find(x => x.code === c), n })).filter(r => r.p);
+function calc() {
+  const rows = lines(), sub = rows.reduce((a, r) => a + r.n * r.p.price, 0), z = zoneOf(gov);
+  const ship = dm === "pickup" ? 0 : z ? z.fee : null;
+  const cod = pm === "cod" && dm === "ship" ? COD_FEE : 0;
+  return { rows, sub, z, ship, cod, total: sub + (ship || 0) + cod };
+}
+function renderCart() {
+  const { rows, sub, z, ship, cod, total } = calc();
+  const count = rows.reduce((a, r) => a + r.n, 0);
+  $("#count").textContent = count;
+  $("#items").innerHTML = rows.length ? rows.map(({ p, n }) => `<div class="it"><div class="th" style="position:relative;overflow:hidden">${pic(p)}</div><span class="n">${esc(p.name)}</span><span class="p">${money(p.price * n)}</span><span class="fit">${esc(fitsText(p.fits))}</span><span style="grid-column:2/4;display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="qty"><button data-inc="${esc(p.code)}" aria-label="زيادة" ${n >= p.qty ? "disabled" : ""}>+</button><span>${n}</span><button data-dec="${esc(p.code)}" aria-label="تقليل">−</button></span><button class="rm" data-rm="${esc(p.code)}">حذف</button></span></div>`).join("") : '<div class="empty" style="margin-top:16px">السلة فارغة.<br><a class="more" href="#shop" data-close="1">تصفح الإكسسوارات</a></div>';
+  $("#sumCart").hidden = !rows.length;
+  $("#gov").value = $("#gov2").value = gov;
+  $("#sub").textContent = $("#sub2").textContent = money(sub);
+  $("#ship").textContent = ship === null ? "اختر المحافظة" : ship === 0 ? "مجانًا" : money(ship);
+  $("#eta").textContent = z && dm === "ship" ? `· يصل خلال ${z.eta}` : "";
+  $("#ship2").textContent = dm === "pickup" ? "استلام من المحل" : ship === null ? "اختر المحافظة" : money(ship);
+  $("#total").textContent = $("#total2").textContent = money(total) + (ship === null ? " + الشحن" : "");
+  $("#dmShip").textContent = z ? `${money(z.fee)} · يصل خلال ${z.eta}` : "حسب المحافظة";
+  $("#codRow").hidden = !cod; $("#codFee").textContent = money(cod);
+  $("#codT").textContent = dm === "pickup" ? "الدفع في المحل" : "الدفع عند الاستلام";
+  $("#codS").textContent = dm === "pickup" ? "نقدًا أو بالبطاقة عند استلام طلبك" : `نقدًا للمندوب عند وصول الطلب${COD_FEE ? ` · رسوم ${COD_FEE} جنيه` : ""}`;
+  $("#place").textContent = "تأكيد الطلب";
+  $("#payHint").textContent = pm === "online" ? "بعد تأكيد الطلب نرسل لك رابط دفع آمن عبر واتساب لإتمام الدفع بالبطاقة أو المحفظة." : "سنتصل بك لتأكيد الطلب قبل الشحن.";
+  $("#toCheckout").disabled = !rows.length;
+  store.set("sheto-cart", cart);
+}
+const setStep = st => {
+  $("#drawer").dataset.step = st;
+  $("#dTitle").textContent = st === "cart" ? "السلة" : st === "checkout" ? "إتمام الطلب" : "تم الطلب";
+  const order = ["cart", "checkout", "done"];
+  $$(".prog li").forEach(li => li.classList.toggle("on", order.indexOf(li.dataset.s) <= order.indexOf(st)));
+  $("#drawer").querySelector(".view:not([hidden])");
+};
+let tt;
+function add(code) {
+  const p = PRODUCTS.find(x => x.code === code); if (!p || !buyable(p)) return;
+  if ((cart[code] || 0) >= p.qty) return;
+  cart[code] = (cart[code] || 0) + 1; renderAll();
+  const c = $("#count"); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
+  $$(`[data-add="${code}"]`).forEach(b => { if (b.disabled) return; const t = b.textContent; b.classList.add("done"); b.textContent = "✓ أُضيف"; setTimeout(() => { b.classList.remove("done"); b.textContent = t; }, 1200); });
+  $("#toastT").textContent = `أُضيف ${p.name} إلى السلة`; $("#toast").classList.add("on");
+  clearTimeout(tt); tt = setTimeout(() => $("#toast").classList.remove("on"), 3500);
+}
+const setCart = o => { document.body.classList.toggle("cart-open", o); if (o) { if ($("#drawer").dataset.step === "done") setStep("cart"); $("#toast").classList.remove("on"); $("#closeCart").focus(); } };
+$("#gov").onchange = $("#gov2").onchange = e => { gov = e.target.value; store.set("sheto-gov", gov); renderCart(); };
+$("#toCheckout").onclick = () => { setStep("checkout"); $("#cname").focus(); };
+$("#back").onclick = () => setStep("cart");
+$$("input[name=dm]").forEach(r => r.onchange = () => { dm = r.value; $("#addr").hidden = dm === "pickup"; renderCart(); });
+$$("input[name=pm]").forEach(r => r.onchange = () => { pm = r.value; renderCart(); });
+const fields = () => [["cname", v => v.length > 1], ["cphone", v => /^01[0125][0-9]{8}$/.test(v.replace(/\s/g, ""))], ...(dm === "ship" ? [["gov2", v => !!v], ["ccity", v => v.length > 1], ["caddr", v => v.length > 4]] : [])];
+$("#orderForm").addEventListener("input", e => { const el = e.target; if (el.id && $("#e-" + el.id)) { el.removeAttribute("aria-invalid"); $("#e-" + el.id).classList.remove("on"); } });
+$("#orderForm").onsubmit = async e => {
+  e.preventDefault();
+  let first = null;
+  for (const [id, ok] of fields()) { const el = $("#" + id), good = ok(el.value.trim()); el.setAttribute("aria-invalid", !good); $("#e-" + id).classList.toggle("on", !good); if (!good && !first) first = el; }
+  if (first) { first.focus(); return; }
+  const o = calc(), btn = $("#place");
+  btn.disabled = true; btn.textContent = "جارٍ إرسال الطلب...";
+  const phone = $("#cphone").value.replace(/\s/g, "");
+  const { data: res, error } = await sb.rpc("place_order", {
+    p_items: o.rows.map(({ p, n }) => ({ code: p.code, qty: n })),
+    p_name: $("#cname").value.trim(), p_phone: phone, p_delivery: dm, p_payment: pm,
+    p_governorate: dm === "ship" ? gov : null, p_city: dm === "ship" ? $("#ccity").value.trim() : null,
+    p_address: dm === "ship" ? $("#caddr").value.trim() : null,
+    p_note: [$("#cnote").value.trim(), car ? `السيارة: ${car.make} ${car.model} ${car.year}` : ""].filter(Boolean).join(" · ") || null
+  });
+  btn.disabled = false; renderCart();
+  if (error) {
+    const m = error.message || "";
+    const code = (m.match(/(?:OUT_OF_STOCK|GONE):(\S+)/) || [])[1], p = code && PRODUCTS.find(x => x.code === code);
+    const msg = code ? `للأسف ${p ? p.name : "أحد المنتجات"} لم يعد متوفرًا بالكمية المطلوبة. حدّثنا السلة، راجعها وحاول مرة أخرى.`
+      : m.includes("BAD_PHONE") ? "رقم الموبايل غير صحيح." : m.includes("BAD_ADDRESS") ? "اكتب المدينة والعنوان بالتفصيل."
+      : m.includes("OFF") ? "طريقة الدفع أو الاستلام هذه لم تعد متاحة. اختر طريقة أخرى." : "لم نتمكن من إرسال الطلب. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.";
+    $("#orderErr").textContent = msg; $("#orderErr").hidden = false;
+    if (code) { await loadProducts(); for (const c in cart) { const q = PRODUCTS.find(x => x.code === c); if (!q || !buyable(q)) delete cart[c]; else cart[c] = Math.min(cart[c], q.qty); } renderAll(); setStep("cart"); }
+    return;
+  }
+  $("#orderErr").hidden = true;
+  const id = res.id;
+  const summary = `رقم الطلب: ${id}\n${o.rows.map(({ p, n }) => `• ${p.name} (${p.code}) × ${n}`).join("\n")}\nالإجمالي: ${res.total} جنيه\nالدفع: ${pm === "online" ? "أونلاين" : dm === "pickup" ? "في المحل" : "عند الاستلام"}`;
+  const rcpt = `<div class="rcpt">${o.rows.map(({ p, n }) => `<div><span>${esc(p.name)} × ${n}</span><span>${money(p.price * n)}</span></div>`).join("")}<div><span>الشحن</span><span>${dm === "pickup" ? "استلام من المحل" : money(res.shipping)}</span></div>${res.cod_fee ? `<div><span>رسوم الدفع عند الاستلام</span><span>${money(res.cod_fee)}</span></div>` : ""}<div style="font-weight:700;border-top:1px dashed var(--line);margin-top:4px;padding-top:6px"><span>الإجمالي</span><span>${money(res.total)}</span></div></div>`;
+  const next = pm === "online" ? `سنرسل لك رابط دفع آمن على واتساب ${esc(phone)} لإتمام الدفع، ثم نجهّز طلبك.`
+    : dm === "pickup" ? "سنرسل لك رسالة عندما يكون طلبك جاهزًا للاستلام من المحل."
+    : `سنتصل بك على ${esc(phone)} لتأكيد الطلب، ثم نشحنه إلى ${esc(gov)}${res.eta ? `، ويصل خلال ${esc(res.eta)}` : ""}.`;
+  $("#doneBox").innerHTML = `<div class="ok">✓</div><h3>استلمنا طلبك</h3><div class="ord">${esc(id)}</div><p style="color:var(--muted);margin:4px 0">${next}</p>${rcpt}<a class="btn" href="${wa("السلام عليكم، أود متابعة طلبي.\n" + summary)}">تابع طلبك عبر واتساب</a><button class="btn pri" type="button" data-close="1">متابعة التسوق</button>`;
+  cart = {}; renderAll(); setStep("done");
+  loadProducts().then(renderAll);
+};
+
+// modal
+function openModal(code) {
+  const p = PRODUCTS.find(x => x.code === code); if (!p) return;
+  const s = st(p), d = pct(p);
+  $("#mbody").innerHTML = `<div class="mgrid"><div class="ph">${pic(p)}</div><div>
+    <span class="fit">${esc(p.cat)} · ${esc(p.code)}</span><h2>${esc(p.name)}</h2>
+    <div class="price ${d ? "sale" : ""}" style="margin-top:8px"><b style="font-size:24px">${money(p.price)}</b>${d ? `<s>${money(p.old)}</s> <span class="badge b-sale">خصم ${d}%</span>` : ""}</div>
+    <p class="desc">${esc(p.desc)}</p>
+    <p style="margin:0"><b>يناسب:</b> ${esc(fitsText(p.fits))}${car && p.fits ? ' <span class="fit yes">· مناسب لسيارتك</span>' : ""}</p>
+    <p style="margin:4px 0 0"><b>الشحن:</b> ${SHIP.length ? `من ${money(Math.min(...SHIP.map(z => z.fee)))} حسب المحافظة` : "حسب المحافظة"}${CFG.pickup ? "، أو استلام مجاني من المحل" : ""}</p>
+    <p style="margin:4px 0 0"><b>الحالة:</b> ${s === "out" ? "نفدت الكمية" : s === "res" ? "محجوز حاليًا" : s === "last" ? "آخر قطعة" : "متوفر"}</p>
+    <div class="mrow">${buyable(p) ? `<button class="btn pri" data-add="${esc(p.code)}" data-close="1" ${(cart[p.code] || 0) >= p.qty ? "disabled" : ""}>أضف إلى السلة</button>` : ""}<a class="btn" href="${wa(`السلام عليكم، عندي سؤال عن ${p.name} (${p.code}).`)}">اسأل عنه عبر واتساب</a></div>
+  </div></div>`;
+  document.body.classList.add("modal-open"); $("#closeModal").focus();
+}
+const closeAll = () => { document.body.classList.remove("modal-open"); setCart(false); };
+
+// events
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-add],[data-inc],[data-dec],[data-rm],[data-cat],[data-chip],[data-open],[data-rail],[data-sale],[data-close],[data-wa]");
+  if (!t) return;
+  if (t.dataset.add) { e.stopPropagation(); add(t.dataset.add); if (t.dataset.close) document.body.classList.remove("modal-open"); return; }
+  if (t.dataset.inc) { add(t.dataset.inc); return; }
+  if (t.dataset.dec) { if (--cart[t.dataset.dec] <= 0) delete cart[t.dataset.dec]; renderAll(); return; }
+  if (t.dataset.rm) { delete cart[t.dataset.rm]; renderAll(); return; }
+  if (t.dataset.cat) { e.preventDefault(); cat = t.dataset.cat; $("#onlySale").checked = false; renderGrid(); $("#shop").scrollIntoView(); return; }
+  if (t.dataset.chip) { cat = t.dataset.chip; renderGrid(); return; }
+  if (t.dataset.sale) { e.preventDefault(); $("#onlySale").checked = true; cat = "الكل"; renderGrid(); $("#shop").scrollIntoView(); }
+  if (t.dataset.rail) { const r = $("#" + t.dataset.rail); r.scrollBy({ left: -r.clientWidth * 0.8 * t.dataset.d, behavior: "smooth" }); }
+  if (t.dataset.close) closeAll();
+  if (t.dataset.open && !e.target.closest("a,button")) openModal(t.dataset.open);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeAll();
+  if (e.key === "Enter" && e.target.dataset && e.target.dataset.open) openModal(e.target.dataset.open);
+});
+$("#openCart").onclick = () => setCart(true);
+$("#closeCart").onclick = $("#scrim").onclick = $("#closeModal").onclick = closeAll;
+$("#toastGo").onclick = () => setCart(true);
+$("#hq").oninput = e => { q = e.target.value.trim(); renderGrid(); };
+$("#hq").onkeydown = e => { if (e.key === "Enter") $("#shop").scrollIntoView(); };
+$("#avail").onchange = $("#onlySale").onchange = renderGrid;
+$("#sort").onchange = e => { sort = e.target.value; renderGrid(); };
+
+// slider
+const sl = $("#slides"), pips = $$("#pips button"), N = sl.children.length; let si = 0, auto;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const mark = i => { [...sl.children].forEach((c, k) => c.classList.toggle("cur", k === i)); pips.forEach((p, k) => p.classList.toggle("on", k === i)); };
+const go = i => { si = (i + N) % N; sl.scrollTo({ left: -si * sl.clientWidth * (getComputedStyle(sl).direction === "rtl" ? 1 : -1), behavior: reduce ? "auto" : "smooth" }); mark(si); };
+sl.addEventListener("scroll", () => { const i = Math.round(Math.abs(sl.scrollLeft) / sl.clientWidth); if (i !== si) { si = i; mark(i); } }, { passive: true });
+const stop = () => clearInterval(auto);
+$("#next").onclick = () => { stop(); go(si + 1); }; $("#prev").onclick = () => { stop(); go(si - 1); };
+pips.forEach((p, k) => p.onclick = () => { stop(); go(k); });
+sl.addEventListener("pointerdown", stop); sl.addEventListener("focusin", stop);
+sl.addEventListener("keydown", e => { if (e.key === "ArrowLeft") { stop(); go(si + 1); } if (e.key === "ArrowRight") { stop(); go(si - 1); } });
+mark(0); if (!reduce) auto = setInterval(() => go(si + 1), 6500);
+// reveal on scroll
+if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -10% 0px" });
+  $$(".sec").forEach(el => { el.classList.add("rv"); io.observe(el); });
+}
+
+
+// ---------- data from Supabase ----------
+const C = window.SHETO_CONFIG || {};
+const sb = window.supabase && C.supabaseUrl && !C.supabaseUrl.includes("YOUR-") ? window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey) : null;
+const mapP = r => ({ code: r.code, name: r.name, cat: r.category, price: +r.price, old: r.old_price ? +r.old_price : null, qty: r.qty, res: r.reserved, pop: r.popularity, desc: r.description || "", photo: r.photo_url || null,
+  fits: r.make ? { make: r.make, model: r.model, y1: r.year_from, y2: r.year_to } : null });
+async function loadProducts() {
+  const { data, error } = await sb.from("products").select("*").eq("visible", true).order("created_at", { ascending: false });
+  if (error) throw error;
+  PRODUCTS = data.map(mapP);
+  for (const p of PRODUCTS) if (p.fits) { VEH[p.fits.make] ??= []; if (!VEH[p.fits.make].includes(p.fits.model)) VEH[p.fits.make].push(p.fits.model); }
+}
+async function loadSettings() {
+  const { data, error } = await sb.from("settings").select("*").eq("id", 1).single();
+  if (error) throw error;
+  SHOP = { whatsapp: data.whatsapp, whatsappText: data.whatsapp_display };
+  SHIP = data.zones || []; COD_FEE = +data.cod_fee || 0;
+  CFG = { online: data.online_enabled, cod: data.cod_enabled, pickup: data.pickup_enabled };
+  $("#addrT").textContent = data.address; $("#mapA").href = data.map_url;
+  if (data.hours) { $("#hoursT").textContent = "مواعيد العمل: " + data.hours; $("#hoursT").hidden = false; }
+}
+function setLinks() {
+  $("#hWa").href = $("#fab").href = wa("السلام عليكم، ");
+  $("[data-wa=svc0]").href = wa("السلام عليكم، أود معرفة سعر حماية PPF.\nالسيارة: ");
+  $("#reqWa").href = wa("السلام عليكم، أبحث عن منتج لسيارتي.\nالسيارة: \nالمنتج: ");
+  $("#waText").textContent = SHOP.whatsappText;
+  $("#svc").innerHTML = SERVICES.map(s => `<article>${ico(s.i)}<h3>${esc(s.name)}</h3><p>${esc(s.d)}</p><span class="meta">${esc(s.meta)}</span><a class="btn" href="${wa(`السلام عليكم، أود معرفة سعر ${s.name}.\nالسيارة: ${car ? car.make + " " + car.model + " " + car.year : ""}`)}">اطلب السعر</a></article>`).join("");
+}
+async function boot() {
+  $("#grid").innerHTML = '<div class="empty">جارٍ تحميل المنتجات...</div>';
+  $("#popSec").hidden = $("#saleSec").hidden = true;
+  if (!sb) { $("#grid").innerHTML = '<div class="empty">الموقع غير مربوط بقاعدة البيانات بعد. أضف بيانات Supabase في ملف assets/config.js.</div>'; setLinks(); return; }
+  try { await Promise.all([loadSettings(), loadProducts()]); }
+  catch (err) { console.error(err); $("#grid").innerHTML = '<div class="empty">تعذّر تحميل المنتجات. حدّث الصفحة بعد قليل.</div>'; setLinks(); return; }
+  setLinks(); buildCheckoutOptions();
+  $("#fMake").innerHTML = opt(Object.keys(VEH), "اختر الشركة");
+  if (car && VEH[car.make]) { $("#fMake").value = car.make; $("#fMake").onchange({ target: $("#fMake") }); $("#fModel").value = car.model; $("#fModel").onchange({ target: $("#fModel") }); $("#fYear").value = car.year; $("#fGo").disabled = false; }
+  for (const c in cart) { const p = PRODUCTS.find(x => x.code === c); if (!p || !buyable(p)) delete cart[c]; else cart[c] = Math.min(cart[c], p.qty); }
+  renderAll();
+}
+boot();
+}
+</script>
+</body>
+</html>

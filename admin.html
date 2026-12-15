@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شيتو | لوحة التحكم</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE  a shop counter on a phone: short standard Arabic labels, every action one tap away
+   IDEA   the shop's order book and stock shelf: what needs doing now first, then everything else
+   PICTURE the "needs action" list and the stock steppers are the picture: big numbers, big buttons
+   COLOUR white working surfaces on warm off-white, ink text, Sheto orange for the next action only
+   TYPE   IBM Plex Sans Arabic; LAYOUT: sidebar on desktop, bottom tabs on phones, sheets for detail */
+:root{color-scheme:light;--bg:#F6F5F2;--card:#fff;--line:#E4E2DD;--ink:#111214;--muted:#62666C;--or:#FF5B14;--or-ink:#B33C00;--or-soft:#FFE9DE;--ok:#157A47;--ok-soft:#E3F3EA;--warn:#8A6A00;--warn-soft:#FFF4CC;--bad:#A93226;--bad-soft:#FBE6E3;--blue:#1F5FA8;--blue-soft:#E4EEF9;--r:12px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.3}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+/* sidebar */
+.side{background:#fff;border-inline-end:1px solid var(--line);padding:16px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.side .logo{height:48px;width:auto;margin:0 8px 16px}
+.tab{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:10px;background:none;cursor:pointer;font-weight:500;text-align:start;color:var(--muted)}
+.tab svg{width:22px;height:22px;flex:none}
+.tab:hover{background:var(--bg);color:var(--ink)}
+.tab[aria-current=page]{background:var(--ink);color:#fff}
+.tab .n{margin-inline-start:auto;background:var(--or);color:var(--ink);border-radius:10px;font-size:12px;font-weight:700;min-width:22px;text-align:center;padding:0 6px}
+.side .foot{margin-top:auto;font-size:13px;color:var(--muted);padding:8px 12px}
+.side .foot a{color:var(--ink)}
+main{padding:24px clamp(16px,3vw,32px) 96px;max-width:1200px;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.top h1{font-size:24px}
+.top p{margin:2px 0 0;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--or);border-color:var(--or)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.ghost{border-color:transparent;background:none}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn.danger{color:var(--bad)}
+.btn svg{width:18px;height:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+/* overview */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.kpi{padding:16px}
+.kpi span{color:var(--muted);font-size:14px}
+.kpi b{display:block;font-size:28px;line-height:1.2;margin-top:4px;white-space:nowrap}
+.kpi small{color:var(--muted)}
+.kpi.hot{background:var(--ink);color:#fff;border-color:var(--ink)}.kpi.hot span,.kpi.hot small{color:#C9CDD2}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+.panel{padding:16px}
+.panel h2{font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.panel h2 a,.panel h2 button{font-size:14px;font-weight:600;color:var(--or-ink);background:none;border:0;cursor:pointer;text-decoration:none}
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:10px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:12px;color:var(--muted)}
+.bars i{display:block;width:100%;max-width:36px;background:var(--line);border-radius:6px 6px 2px 2px;position:relative}
+.bars div.today i{background:var(--or)}
+.bars i em{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;color:var(--ink);white-space:nowrap}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}}
+/* lists */
+.list{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-inline:0;border-top:0;text-align:start;width:100%}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--bg)}
+.row .t{font-weight:600}
+.row .s{color:var(--muted);font-size:13px}
+.row .amt{font-weight:700;white-space:nowrap;text-align:end}
+.av{width:40px;height:40px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:700;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 10px;border-radius:20px;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.st-new{background:var(--or-soft);color:var(--or-ink)}.st-prep{background:var(--warn-soft);color:var(--warn)}.st-ship{background:var(--blue-soft);color:var(--blue)}.st-done{background:var(--ok-soft);color:var(--ok)}.st-cancel{background:#EEE;color:var(--muted)}
+.pay-paid{background:var(--ok-soft);color:var(--ok)}.pay-cod{background:#F1F0EC;color:var(--ink)}.pay-wait{background:var(--bad-soft);color:var(--bad)}
+.empty{text-align:center;color:var(--muted);padding:40px 16px}
+/* toolbar */
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.search{flex:1 1 240px;height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 14px;font-size:16px}
+.seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;flex:1 1 100%}
+.seg button{flex:none;min-height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:14px;display:flex;gap:6px;align-items:center}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.seg b{font-size:12px;background:var(--bg);color:var(--ink);border-radius:10px;padding:0 6px}
+.seg button[aria-pressed=true] b{background:#fff}
+select.sel{height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 10px;font-size:15px}
+/* products */
+.prow{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.prow .img{width:56px;height:56px;border-radius:10px;background:var(--bg);overflow:hidden;position:relative}
+.prow .img svg,.prow .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.prow .t{font-weight:600;cursor:pointer}
+.prow .t:hover{text-decoration:underline}
+.prow .s{color:var(--muted);font-size:13px}
+.price{font-weight:700;white-space:nowrap}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:#fff}
+.step button{width:40px;height:40px;border:0;background:none;font-size:20px;cursor:pointer;border-radius:10px}
+.step button:hover{background:var(--bg)}
+.step output{min-width:34px;text-align:center;font-weight:700;font-size:17px}
+.step.zero output{color:var(--bad)}.step.one output{color:var(--or-ink)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.tg{font-size:12px;padding:1px 8px;border-radius:6px;background:var(--bg);color:var(--muted)}
+.tg.bad{background:var(--bad-soft);color:var(--bad)}.tg.warn{background:var(--or-soft);color:var(--or-ink)}.tg.res{background:var(--warn-soft);color:var(--warn)}
+@media(max-width:640px){.prow{grid-template-columns:52px minmax(0,1fr);}.prow .img{width:52px;height:52px;grid-row:span 2}.prow .ctl{grid-column:2;display:flex;justify-content:space-between;align-items:center;gap:8px}}
+.ctl{display:flex;align-items:center;gap:10px}
+/* switch */
+.sw{position:relative;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:var(--muted)}
+.sw input{appearance:none;width:42px;height:24px;border-radius:12px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:background .15s}
+.sw input::after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw input:checked{background:var(--ok)}
+.sw input:checked::after{transform:translateX(-18px)}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(17,18,20,.4);z-index:40;display:none}
+.sheet{position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(520px,100%);background:#fff;z-index:41;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .25s}
+.open .scrim{display:block}.open .sheet{transform:none}
+.sh{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.sh h2{flex:1;font-size:19px}
+.x{width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer}
+.sb{flex:1;overflow:auto;padding:16px}
+.sf{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+.sf .btn{flex:1}
+.blk{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:12px}
+.blk h3{font-size:14px;color:var(--muted);font-weight:600;margin-bottom:6px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.kv span:first-child{color:var(--muted)}
+.kv b{white-space:nowrap}
+.timeline{display:flex;gap:4px;margin:4px 0 14px}
+.timeline div{flex:1;text-align:center;font-size:12px;color:var(--muted);padding-top:8px;position:relative}
+.timeline div::before{content:"";position:absolute;top:0;inset-inline:0;height:4px;border-radius:2px;background:var(--line)}
+.timeline div.on{color:var(--ink);font-weight:600}.timeline div.on::before{background:var(--ok)}
+.contact{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+form.f label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+form.f input:not([type=checkbox]):not([type=file]),form.f select,form.f textarea{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:8px 12px;font-size:16px;background:#fff}
+form.f textarea{min-height:90px;resize:vertical}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
+.drop{display:flex;align-items:center;gap:14px;border:1.5px dashed var(--line);border-radius:12px;padding:12px;cursor:pointer}
+.drop .img{width:80px;height:80px;border-radius:10px;background:var(--bg);overflow:hidden;position:relative;flex:none}
+.drop .img svg,.drop .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.drop small{color:var(--muted)}
+.err{color:var(--bad);font-size:13px}
+.rad{display:inline-flex!important;align-items:center;gap:8px;margin:0!important;color:var(--ink)!important;font-size:15px!important;min-height:40px;cursor:pointer}
+.rad input{width:20px;height:20px;accent-color:var(--ink);margin:0}
+/* settings */
+.zone{display:grid;grid-template-columns:minmax(0,1fr) 120px 120px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.zone:last-child{border-bottom:0}
+.zone input{width:100%;height:42px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font-size:16px}
+.zone small{display:block;color:var(--muted);font-size:12px}
+@media(max-width:560px){.zone{grid-template-columns:1fr 1fr}.zone>div:first-child{grid-column:1/-1}}
+.login{min-height:100vh;display:grid;place-items:center;padding:16px}
+.login form{width:min(400px,100%);padding:28px;display:flex;flex-direction:column;gap:6px}
+.login .logo{height:56px;width:auto;align-self:flex-start;margin-bottom:8px}
+.login h1{font-size:22px}.login p{margin:0 0 8px;color:var(--muted)}
+.login label{font-size:13px;color:var(--muted);margin-top:8px}
+.login input{height:46px;border-radius:10px;border:1px solid var(--line);padding:0 12px;font-size:16px}
+.login .btn{margin-top:12px}
+/* toast + note */
+.toast{position:fixed;bottom:84px;left:50%;transform:translate(-50%,140px);background:var(--ink);color:#fff;border-radius:10px;padding:10px 16px;z-index:50;transition:transform .2s;display:flex;gap:14px;align-items:center;max-width:calc(100% - 32px)}
+.toast.on{transform:translate(-50%,0)}
+.toast button{background:none;border:0;color:var(--or);font-weight:700;cursor:pointer;min-height:32px}
+.note{font-size:13px;color:var(--muted);margin-top:16px}
+/* mobile */
+.mtop{display:none}
+.btm{display:none}
+@media(max-width:860px){
+  .app{grid-template-columns:1fr}
+  .side{display:none}
+  .mtop{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .mtop .logo{height:40px}
+  main{padding:16px 14px 96px}
+  .btm{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;bottom:0;inset-inline:0;background:#fff;border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+  .btm .tab{flex-direction:column;gap:2px;min-height:62px;font-size:12px;justify-content:center;border-radius:0;position:relative}
+  .btm .tab[aria-current=page]{background:none;color:var(--ink);font-weight:700}
+  .btm .tab[aria-current=page] svg{color:var(--or)}
+  .btm .tab .n{position:absolute;top:6px;left:calc(50% - 22px);margin:0}
+  .kpi b{font-size:24px}
+}
+@media(prefers-reduced-motion:reduce){.sheet,.toast,.sw input,.sw input::after{transition:none}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<meta name="robots" content="noindex">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+  <symbol id="i-orders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.6-.5-1-1.1-1.3-1.8-.1-.2 0-.4.1-.5l.4-.4.3-.5v-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.2z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+</svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <radialGradient id="studio" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#F1F0EC"/><stop offset="1" stop-color="#DEDCD6"/></radialGradient>
+  <radialGradient id="shadow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#111214" stop-opacity=".35"/><stop offset="1" stop-color="#111214" stop-opacity="0"/></radialGradient>
+  <linearGradient id="leather" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A3D42"/><stop offset=".5" stop-color="#1D1F22"/><stop offset="1" stop-color="#0D0E10"/></linearGradient>
+  <linearGradient id="beige" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E4D3B8"/><stop offset=".5" stop-color="#CDB894"/><stop offset="1" stop-color="#A8916C"/></linearGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F5F7"/><stop offset=".35" stop-color="#B9BDC3"/><stop offset=".6" stop-color="#7E838A"/><stop offset="1" stop-color="#C9CDD2"/></linearGradient>
+  <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A5A34"/><stop offset=".5" stop-color="#B07A4A"/><stop offset="1" stop-color="#7A4C2A"/></linearGradient>
+  <linearGradient id="display" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E2A36"/><stop offset="1" stop-color="#0E141B"/></linearGradient>
+  <radialGradient id="chip" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#FFF6D6"/><stop offset="1" stop-color="#F0C84A"/></radialGradient>
+  <pattern id="quilt" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="28" height="28" fill="none"/><path d="M0 0H28M0 0V28" stroke="#4A4E55" stroke-width="1.6"/><path d="M1 1H27" stroke="#000" stroke-opacity=".45" stroke-width="1"/></pattern>
+  <pattern id="quiltB" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H28M0 0V28" stroke="#8E7853" stroke-width="1.6"/></pattern>
+  <pattern id="carbon" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#1A1B1E"/><rect width="4" height="4" fill="#2C2E33"/><rect x="4" y="4" width="4" height="4" fill="#2C2E33"/></pattern>
+  <pattern id="ribs" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="none"/><path d="M0 8H16" stroke="#000" stroke-opacity=".35" stroke-width="5"/><path d="M0 6H16" stroke="#fff" stroke-opacity=".06" stroke-width="1"/></pattern>
+  <linearGradient id="paintS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A4E55"/><stop offset=".45" stop-color="#1C1E21"/><stop offset=".55" stop-color="#0B0C0D"/><stop offset="1" stop-color="#2A2D31"/></linearGradient>
+  <linearGradient id="wallS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F2EE"/><stop offset="1" stop-color="#DAD8D2"/></linearGradient>
+  <linearGradient id="floorS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFCCC5"/><stop offset="1" stop-color="#EDEBE6"/></linearGradient>
+  <linearGradient id="nightS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A2230"/><stop offset="1" stop-color="#07090D"/></linearGradient>
+  <linearGradient id="beamS" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#F6FAFF" stop-opacity=".95"/><stop offset=".6" stop-color="#DDE8F5" stop-opacity=".25"/><stop offset="1" stop-color="#DDE8F5" stop-opacity="0"/></linearGradient>
+  <radialGradient id="lampS" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#EAF3FF"/><stop offset="1" stop-color="#9FB6D3" stop-opacity="0"/></radialGradient>
+  <clipPath id="matClip"><path d="M110 112C180 98 260 92 300 96c14 1 22 10 24 22l20 180c1 12-7 22-19 23L92 338c-12 1-21-8-21-20l14-182c1-12 10-22 25-24z"/></clipPath>
+
+  <symbol id="r-bg" viewBox="0 0 400 400"><rect width="400" height="400" fill="url(#studio)"/><ellipse cx="200" cy="346" rx="160" ry="22" fill="url(#shadow)"/></symbol>
+
+  <symbol id="r-mat" viewBox="0 0 400 400">
+    <use href="#r-bg"/>
+    <g transform="translate(-6 0)">
+      <path d="M110 112C180 98 260 92 300 96c14 1 22 10 24 22l20 180c1 12-7 22-19 23L92 338c-12 1-21-8-21-20l14-182c1-12 10-22 25-24z" fill="url(#leather)"/>
+      <g clip-path="url(#matClip)"><rect width="400" height="400" fill="url(#quilt)"/><path d="M60 80L330 60L250 360L40 360z" fill="url(#gloss)" opacity=".7"/></g>
+      <path d="M110 112C180 98 260 92 300 96c14 1 22 10 24 22l20 180c1 12-7 22-19 23L92 338c-12 1-21-8-21-20l14-182c1-12 10-22 25-24z" fill="none" stroke="#FF5B14" stroke-width="6"/>
+      <path d="M118 124C182 112 256 106 294 109" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+      <rect x="200" y="284" width="70" height="22" rx="4" fill="#0B0C0D" transform="rotate(-4 235 295)"/><text x="235" y="300" font-size="12" font-weight="700" fill="#C9CDD2" text-anchor="middle" transform="rotate(-4 235 295)" font-family="Arial">5D</text>
+    </g>
+  </symbol>
+
+  <symbol id="r-matb" viewBox="0 0 400 400">
+    <use href="#r-bg"/>
+    <g transform="translate(-6 0)">
+      <path d="M110 112C180 98 260 92 300 96c14 1 22 10 24 22l20 180c1 12-7 22-19 23L92 338c-12 1-21-8-21-20l14-182c1-12 10-22 25-24z" fill="url(#beige)"/>
+      <g clip-path="url(#matClip)"><rect width="400" height="400" fill="url(#quiltB)"/><path d="M60 80L330 60L250 360L40 360z" fill="url(#gloss)"/></g>
+      <path d="M110 112C180 98 260 92 300 96c14 1 22 10 24 22l20 180c1 12-7 22-19 23L92 338c-12 1-21-8-21-20l14-182c1-12 10-22 25-24z" fill="none" stroke="#6B4E2C" stroke-width="6"/>
+    </g>
+  </symbol>
+
+  <symbol id="r-trunk" viewBox="0 0 400 400">
+    <use href="#r-bg"/>
+    <path d="M60 150L120 96h160l60 54-18 170H78z" fill="#16171A"/>
+    <path d="M60 150L120 96h160l60 54-18 170H78z" fill="url(#gloss)" opacity=".5"/>
+    <path d="M86 160L132 120h136l46 40-14 140H100z" fill="#232529"/>
+    <path d="M86 160L132 120h136l46 40-14 140H100z" fill="url(#ribs)"/>
+    <path d="M60 150L120 96h160l60 54" fill="none" stroke="#3E4147" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M124 104h152" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>
+  </symbol>
+
+  <symbol id="r-seat" viewBox="0 0 400 400">
+    <use href="#r-bg"/>
+    <rect x="160" y="40" width="80" height="56" rx="22" fill="url(#leather)"/>
+    <rect x="184" y="92" width="8" height="18" fill="#7E838A"/><rect x="208" y="92" width="8" height="18" fill="#7E838A"/>
+    <path d="M130 120c0-10 8-16 18-16h104c10 0 18 6 18 16l-12 150H142z" fill="url(#leather)"/>
+    <path d="M168 116h64l-6 150h-52z" fill="#26282C"/>
+    <g fill="none" stroke="#D8322A" stroke-width="2.2" stroke-dasharray="6 5"><path d="M168 118l6 148M232 118l-6 148"/><path d="M174 150h52M174 190h52M175 230h50"/></g>
+    <path d="M110 276c0-10 10-16 22-16h136c12 0 22 6 22 16l-8 40c-2 10-10 16-20 16H138c-10 0-18-6-20-16z" fill="url(#leather)"/>
+    <path d="M150 268h100" stroke="#D8322A" stroke-width="2.2" stroke-dasharray="6 5"/>
+    <path d="M140 116c8-6 112-6 120 0" stroke="#fff" stroke-opacity=".25" stroke-width="3" fill="none"/>
+  </symbol>
+
+  <symbol id="r-wheel" viewBox="0 0 400 400">
+    <use href="#r-bg"/>
+    <circle cx="200" cy="196" r="118" fill="none" stroke="url(#carbon)" stroke-width="34"/>
+    <circle cx="200" cy="196" r="118" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="34"/>
+    <path d="M110 120a118 118 0 0 1 180 0" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="6"/>
+    <path d="M196 78h8v-0" stroke="#FF5B14" stroke-width="34"/>
+    <path d="M92 210c40-24 176-24 216 0l-28 18c-30-12-130-12-160 0z" fill="#1E2024"/>
+    <path d="M186 226h28l10 84h-48z" fill="#1E2024"/>
+    <circle cx="200" cy="210" r="42" fill="url(#leather)"/><circle cx="200" cy="210" r="16" fill="url(#metal)"/>
+  </symbol>
+
+  <symbol id="r-led" viewBox="0 0 400 400">
+    <use href="#r-bg"/>
+    <g id="bulb">
+      <rect x="128" y="120" width="44" height="96" rx="6" fill="url(#metal)"/>
+      <rect x="140" y="134" width="20" height="40" rx="3" fill="url(#chip)"/>
+      <g fill="#2A2C30"><rect x="118" y="216" width="64" height="10" rx="3"/><rect x="122" y="230" width="56" height="8"/><rect x="122" y="242" width="56" height="8"/><rect x="122" y="254" width="56" height="8"/><rect x="122" y="266" width="56" height="8"/></g>
+      <rect x="138" y="274" width="24" height="26" rx="4" fill="#111214"/>
+      <path d="M150 300c0 20 10 30 30 36" stroke="#111214" stroke-width="5" fill="none"/>
+    </g>
+    <use href="#bulb" x="100" y="-12"/>
+  </symbol>
+
+  <symbol id="r-screen" viewBox="0 0 400 400">
+    <use href="#r-bg"/>
+    <g transform="rotate(-6 200 200)">
+      <rect x="56" y="106" width="288" height="184" rx="16" fill="#0B0C0D"/>
+      <rect x="68" y="118" width="264" height="160" rx="8" fill="url(#display)"/>
+      <g stroke="#2E3B49" stroke-width="3" fill="none"><path d="M68 170h264M68 228h264M130 118v160M250 118v160M90 278l120-160"/></g>
+      <path d="M100 250c40-10 60-40 100-50s70-30 100-70" stroke="#FF5B14" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="300" cy="130" r="8" fill="#FF5B14"/><circle cx="100" cy="250" r="7" fill="#fff"/>
+      <path d="M68 118h150L130 278H68z" fill="#fff" opacity=".06"/>
+    </g>
+  </symbol>
+
+  <symbol id="r-cam" viewBox="0 0 400 400">
+    <use href="#r-bg"/>
+    <rect x="120" y="150" width="160" height="110" rx="24" fill="url(#leather)"/>
+    <rect x="120" y="150" width="160" height="110" rx="24" fill="url(#gloss)"/>
+    <circle cx="200" cy="205" r="38" fill="#0B0C0D"/><circle cx="200" cy="205" r="26" fill="#1B2A3A"/><circle cx="192" cy="196" r="8" fill="#fff" opacity=".6"/>
+    <rect x="140" y="260" width="28" height="18" fill="#2A2C30"/><path d="M154 278c0 30 20 50 70 60" stroke="#111214" stroke-width="6" fill="none"/>
+  </symbol>
+
+  <symbol id="r-fresh" viewBox="0 0 400 400">
+    <use href="#r-bg"/>
+    <circle cx="200" cy="196" r="96" fill="url(#wood)"/>
+    <g fill="none" stroke="#6A4022" stroke-opacity=".5" stroke-width="2"><circle cx="200" cy="196" r="74"/><circle cx="200" cy="196" r="52"/><circle cx="200" cy="196" r="30"/></g>
+    <circle cx="200" cy="196" r="96" fill="url(#gloss)"/>
+    <rect x="186" y="292" width="28" height="44" rx="4" fill="#2A2C30"/>
+    <text x="200" y="204" font-size="22" font-weight="700" fill="#4A2A12" text-anchor="middle" font-family="Arial" opacity=".7">AIR</text>
+  </symbol>
+
+  <symbol id="r-strip" viewBox="0 0 400 400">
+    <use href="#r-bg"/>
+    <path d="M70 280c40-90 120-30 160-110s90-60 110-80" stroke="#111214" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <path d="M70 280c40-90 120-30 160-110s90-60 110-80" stroke="url(#rainbow)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="2 10"/>
+    <linearGradient id="rainbow"><stop offset="0" stop-color="#FF3B6B"/><stop offset=".35" stop-color="#FFB020"/><stop offset=".65" stop-color="#2FD3A5"/><stop offset="1" stop-color="#4B7BFF"/></linearGradient>
+    <rect x="300" y="70" width="60" height="36" rx="8" fill="#2A2C30"/>
+  </symbol>
+
+  </defs>
+</svg>
+
+<section class="login" id="login" hidden>
+  <form class="card" id="loginForm">
+    <svg class="logo" role="img" aria-label="شيتو" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 454 359"><g transform="translate(32.1 10.0) rotate(-7 86.8 33.0)"><rect width="173.6" height="66.1" rx="11.0" fill="#FF5B14"/><path fill="#FF5B14" d="M107.6 65.1 L121.5 82.1 L138.8 65.1Z"/><g transform="translate(16.0 40.5)"><path fill="#0F1012" d="M31.150000000000002 -6.050000000000001Q31.150000000000002 -2.4000000000000004 30.275000000000002 1.0Q29.400000000000002 4.4 27.8 6.6000000000000005Q20.8 8.75 14.9 8.75Q8.700000000000001 8.75 5.1000000000000005 5.975Q1.5 3.2 1.5 -2.6500000000000004Q1.5 -8.450000000000001 4.7 -15.8L11.600000000000001 -13.55Q9.8 -8.450000000000001 9.8 -5.65Q9.8 -2.8000000000000003 11.4 -1.6250000000000002Q13.0 -0.45 16.150000000000002 -0.45Q18.5 -0.45 23.55 -1.25Q23.55 -1.6 23.575000000000003 -2.075Q23.6 -2.5500000000000003 23.55 -3.1500000000000004Q19.650000000000002 -3.2 17.1 -4.800000000000001Q14.55 -6.4 14.55 -9.75Q14.55 -12.75 15.725000000000001 -15.25Q16.900000000000002 -17.75 18.875 -19.175Q20.85 -20.6 23.150000000000002 -20.6Q25.700000000000003 -20.6 27.525000000000002 -18.575000000000003Q29.35 -16.55 30.25 -13.225000000000001Q31.150000000000002 -9.9 31.150000000000002 -6.050000000000001ZM22.200000000000003 -11.0Q23.400000000000002 -10.850000000000001 24.700000000000003 -10.850000000000001Q25.8 -10.850000000000001 26.3 -10.9Q25.450000000000003 -11.950000000000001 24.175000000000004 -12.625Q22.900000000000002 -13.3 21.700000000000003 -13.3Q20.8 -13.3 20.225 -12.925Q19.650000000000002 -12.55 19.650000000000002 -11.850000000000001Q19.950000000000003 -11.3 22.200000000000003 -11.0ZM25.950000000000003 -23.550000000000004Q25.0 -23.950000000000003 23.55 -24.925Q22.1 -25.9 21.400000000000002 -26.700000000000003Q20.900000000000002 -25.800000000000004 20.1 -24.85Q19.3 -23.9 18.8 -23.550000000000004Q17.8 -24.0 16.25 -25.075Q14.700000000000001 -26.15 14.05 -26.9Q14.350000000000001 -27.950000000000003 15.55 -29.700000000000003Q16.75 -31.450000000000003 17.55 -31.450000000000003Q18.35 -31.450000000000003 19.950000000000003 -30.325000000000003Q21.55 -29.200000000000003 21.900000000000002 -28.450000000000003Q22.6 -29.700000000000003 23.35 -30.575000000000003Q24.1 -31.450000000000003 24.700000000000003 -31.450000000000003Q25.5 -31.450000000000003 27.225 -30.225Q28.950000000000003 -29.0 29.1 -28.300000000000004Q29.200000000000003 -27.550000000000004 28.0 -25.85Q26.8 -24.15 25.950000000000003 -23.550000000000004ZM36.75 -16.150000000000002Q36.9 -16.8 37.525000000000006 -17.925Q38.150000000000006 -19.05 38.95 -19.975Q39.75 -20.900000000000002 40.35 -21.0Q40.900000000000006 -21.1 42.025000000000006 -20.5Q43.150000000000006 -19.900000000000002 44.125 -19.025000000000002Q45.1 -18.150000000000002 45.2 -17.650000000000002Q45.400000000000006 -16.900000000000002 44.075 -15.025000000000002Q42.75 -13.15 41.85 -12.55Q40.800000000000004 -12.950000000000001 39.10000000000001 -14.125Q37.400000000000006 -15.3 36.75 -16.150000000000002ZM49.2 -4.65Q49.2 -2.25 48.900000000000006 -1.125Q48.6 0.0 47.85 0.0Q46.5 0.0 44.150000000000006 -0.4Q43.2 2.2 41.45 6.050000000000001Q40.300000000000004 8.55 39.22500000000001 10.525Q38.150000000000006 12.5 37.900000000000006 12.8Q36.050000000000004 12.15 33.5 10.350000000000001Q31.400000000000002 8.9 30.35 7.7Q33.35 3.6 35.6 -0.35000000000000003Q38.1 -4.800000000000001 39.7 -9.75L40.150000000000006 -10.05Q42.25 -9.600000000000001 44.475 -9.450000000000001Q46.7 -9.3 47.85 -9.3Q48.650000000000006 -9.3 48.925000000000004 -8.15Q49.2 -7.0 49.2 -4.65ZM60.6 -11.15Q60.6 -8.200000000000001 60.150000000000006 -5.750000000000001Q59.7 -3.3000000000000003 58.550000000000004 -1.25Q55.1 -0.15000000000000002 47.85 0.0Q47.1 0.0 46.8 -1.125Q46.5 -2.25 46.5 -4.65Q46.5 -7.0 46.775000000000006 -8.15Q47.050000000000004 -9.3 47.85 -9.3Q51.15 -9.3 53.400000000000006 -9.5Q53.300000000000004 -12.5 52.925000000000004 -16.65Q52.550000000000004 -20.8 52.15 -24.900000000000002L51.85 -27.85L59.900000000000006 -28.3Q60.6 -16.6 60.6 -11.15ZM94.70000000000002 15.55Q91.10000000000001 16.6 87.70000000000002 16.6Q84.4 16.6 81.525 15.825000000000001Q78.65 15.05 76.50000000000001 13.600000000000001Q74.15 12.0 72.875 9.65Q71.60000000000001 7.300000000000001 71.60000000000001 4.3Q71.60000000000001 0.65 73.275 -2.35Q74.95 -5.3500000000000005 77.95 -7.6000000000000005Q78.85000000000001 -8.25 78.95 -8.3Q76.25000000000001 -12.200000000000001 76.25000000000001 -15.8Q76.25000000000001 -19.6 78.95 -22.450000000000003Q80.4 -24.0 82.47500000000001 -25.025Q84.55000000000001 -26.05 87.05000000000001 -26.35Q88.15 -26.450000000000003 88.70000000000002 -26.450000000000003Q90.35000000000001 -26.450000000000003 92.00000000000001 -26.1Q92.25000000000001 -24.85 92.25000000000001 -21.25Q92.25000000000001 -19.650000000000002 92.15 -18.85Q88.4 -18.85 86.35000000000001 -18.45Q82.85000000000001 -17.8 82.85000000000001 -16.2Q82.85000000000001 -15.0 84.50000000000001 -13.450000000000001Q85.20000000000002 -12.75 86.75000000000001 -11.75Q90.4 -12.700000000000001 93.95000000000002 -13.0L94.15 -12.8Q94.15 -10.850000000000001 93.92500000000001 -7.950000000000001Q93.70000000000002 -5.050000000000001 93.4 -4.05Q91.25000000000001 -3.9000000000000004 88.67500000000001 -3.45Q86.10000000000001 -3.0 84.15 -2.2Q81.75000000000001 -1.25 80.30000000000001 0.10000000000000009Q78.85000000000001 1.4500000000000002 78.85000000000001 3.2Q78.85000000000001 5.45 81.35000000000001 6.6Q83.85000000000001 7.75 88.45000000000002 7.75Q90.60000000000001 7.75 93.70000000000002 7.3500000000000005Q94.00000000000001 8.4 94.37500000000001 11.275Q94.75000000000001 14.15 94.70000000000002 15.55ZM109.75 -4.65Q109.75 -2.25 109.45 -1.125Q109.15 0.0 108.4 0.0Q105.65 0.0 103.075 -0.35000000000000003Q100.5 -0.7000000000000001 98.75 -1.4500000000000002Q98.3 -3.25 98.0 -17.7L97.7 -27.85L105.75 -28.3Q106.2 -20.85 106.2 -14.600000000000001Q106.2 -12.700000000000001 106.10000000000001 -9.5Q107.35000000000001 -9.3 108.4 -9.3Q109.2 -9.3 109.475 -8.15Q109.75 -7.0 109.75 -4.65ZM129.3 -4.65Q129.3 -2.25 129.0 -1.125Q128.70000000000002 0.0 127.95 0.0Q122.85000000000001 0.0 120.2 -3.5H119.75Q118.7 -2.0 116.80000000000001 -1.25Q114.95 -0.5 113.15 -0.25Q111.35000000000001 0.0 108.4 0.0Q107.65 0.0 107.35000000000001 -1.125Q107.05000000000001 -2.25 107.05000000000001 -4.65Q107.05000000000001 -7.0 107.32500000000002 -8.15Q107.60000000000001 -9.3 108.4 -9.3Q111.15 -9.3 113.0 -9.65Q114.85000000000001 -10.0 116.35000000000001 -11.15Q117.85000000000001 -12.3 118.80000000000001 -14.600000000000001L123.0 -13.950000000000001Q122.95 -13.55 122.95 -12.850000000000001Q122.95 -10.75 124.05000000000001 -10.025Q125.15 -9.3 127.95 -9.3Q128.75 -9.3 129.025 -8.15Q129.3 -7.0 129.3 -4.65ZM123.15 -18.1Q122.20000000000002 -18.5 120.75000000000001 -19.475Q119.30000000000001 -20.45 118.60000000000001 -21.25Q118.10000000000001 -20.35 117.30000000000001 -19.4Q116.50000000000001 -18.45 116.00000000000001 -18.1Q115.00000000000001 -18.55 113.45000000000002 -19.625Q111.9 -20.7 111.25000000000001 -21.45Q111.55000000000001 -22.5 112.75000000000001 -24.25Q113.95000000000002 -26.0 114.75000000000001 -26.0Q115.55000000000001 -26.0 117.15 -24.875Q118.75000000000001 -23.75 119.10000000000001 -23.0Q119.80000000000001 -24.25 120.55000000000001 -25.125Q121.30000000000001 -26.0 121.9 -26.0Q122.70000000000002 -26.0 124.42500000000001 -24.775Q126.15 -23.55 126.30000000000001 -22.85Q126.4 -22.1 125.20000000000002 -20.4Q124.00000000000001 -18.7 123.15 -18.1ZM140.05 -10.55Q140.05 -7.8500000000000005 139.525 -5.45Q139.0 -3.0500000000000003 138.0 -1.4500000000000002Q133.45 0.0 127.95 0.0Q127.2 0.0 126.9 -1.125Q126.60000000000001 -2.25 126.60000000000001 -4.65Q126.60000000000001 -7.0 126.875 -8.15Q127.15 -9.3 127.95 -9.3Q131.1 -9.3 132.8 -9.75Q132.3 -11.850000000000001 131.1 -15.25L139.15 -17.1Q140.05 -14.25 140.05 -10.55ZM136.4 6.8500000000000005Q136.6 7.6000000000000005 135.27499999999998 9.475000000000001Q133.95 11.350000000000001 133.05 11.950000000000001Q132.0 11.55 130.3 10.375Q128.6 9.200000000000001 127.95 8.35Q128.1 7.7 128.725 6.575Q129.35 5.45 130.14999999999998 4.525Q130.95 3.6 131.55 3.5Q132.1 3.4000000000000004 133.225 4.0Q134.35 4.6000000000000005 135.325 5.4750000000000005Q136.3 6.3500000000000005 136.4 6.8500000000000005Z"/></g></g><g transform="translate(27.0 235.2) skewX(-8)"><path fill="#0F1012" d="M84.2 -18.6Q84.2 -9.0 83.0 -4.5Q81.80000000000001 0.0 78.80000000000001 0.0Q71.4 0.0 63.2 -1.2000000000000002Q58.2 13.4 50.2 26.7Q42.2 40.0 34.2 49.6Q27.8 47.2 18.3 40.900000000000006Q8.8 34.6 4.0 29.200000000000003Q4.6000000000000005 28.400000000000002 5.5 27.6Q6.4 26.8 7.2 25.8Q24.0 8.4 32.4 -4.2Q20.6 -6.800000000000001 12.600000000000001 -14.100000000000001Q4.6000000000000005 -21.400000000000002 4.6000000000000005 -32.4Q4.6000000000000005 -42.2 10.0 -52.5Q15.4 -62.800000000000004 23.7 -69.5Q32.0 -76.2 40.2 -76.2Q49.0 -76.2 55.400000000000006 -70.6Q61.800000000000004 -65.0 65.3 -56.2Q68.8 -47.400000000000006 69.4 -37.6Q75.8 -37.2 78.80000000000001 -37.2Q82.0 -37.2 83.1 -32.6Q84.2 -28.0 84.2 -18.6Z M35.4 -36.6Q40.2 -36.0 45.400000000000006 -36.0Q49.800000000000004 -36.0 51.800000000000004 -36.2Q48.400000000000006 -40.400000000000006 43.300000000000004 -43.10000000000001Q38.2 -45.800000000000004 33.4 -45.800000000000004Q29.8 -45.800000000000004 27.5 -44.300000000000004Q25.200000000000003 -42.800000000000004 25.200000000000003 -40.0Q26.400000000000002 -37.800000000000004 35.4 -36.6Z M162.40000000000003 -18.6Q162.40000000000003 -9.0 161.20000000000002 -4.5Q160.0 0.0 157.0 0.0Q136.60000000000002 0.0 126.00000000000001 -14.0H124.20000000000002Q120.00000000000001 -8.0 112.4 -5.0Q105.00000000000001 -2.0 97.80000000000001 -1.0Q90.60000000000001 0.0 78.80000000000001 0.0Q75.80000000000001 0.0 74.60000000000001 -4.5Q73.4 -9.0 73.4 -18.6Q73.4 -28.0 74.5 -32.6Q75.60000000000001 -37.2 78.80000000000001 -37.2Q89.80000000000001 -37.2 97.20000000000002 -38.6Q104.60000000000001 -40.0 110.60000000000002 -44.6Q116.60000000000002 -49.2 120.4 -58.400000000000006L137.20000000000002 -55.800000000000004Q137.0 -54.2 137.0 -51.400000000000006Q137.0 -43.0 141.4 -40.1Q145.8 -37.2 157.0 -37.2Q160.20000000000002 -37.2 161.3 -32.6Q162.40000000000003 -28.0 162.40000000000003 -18.6Z M240.60000000000002 -18.6Q240.60000000000002 -9.0 239.4 -4.5Q238.2 0.0 235.2 0.0Q214.8 0.0 204.2 -14.0H202.4Q198.2 -8.0 190.6 -5.0Q183.2 -2.0 176.0 -1.0Q168.8 0.0 157.0 0.0Q154.0 0.0 152.8 -4.5Q151.6 -9.0 151.6 -18.6Q151.6 -28.0 152.7 -32.6Q153.8 -37.2 157.0 -37.2Q168.0 -37.2 175.4 -38.6Q182.8 -40.0 188.8 -44.6Q194.8 -49.2 198.6 -58.400000000000006L215.4 -55.800000000000004Q215.2 -54.2 215.2 -51.400000000000006Q215.2 -43.0 219.6 -40.1Q224.0 -37.2 235.2 -37.2Q238.4 -37.2 239.5 -32.6Q240.60000000000002 -28.0 240.60000000000002 -18.6Z M384.20000000000005 -42.0Q384.20000000000005 -31.400000000000002 382.1 -21.8Q380.0 -12.200000000000001 376.0 -5.800000000000001Q362.40000000000003 0.6000000000000001 349.6 0.6000000000000001Q340.20000000000005 0.6000000000000001 332.90000000000003 -3.1000000000000005Q325.6 -6.800000000000001 321.20000000000005 -14.0H319.40000000000003Q315.0 -6.800000000000001 308.1 -2.9000000000000004Q301.20000000000005 1.0 292.8 1.0Q285.0 1.0 278.1 -2.5Q271.20000000000005 -6.0 267.20000000000005 -12.0H265.40000000000003Q258.8 -4.6000000000000005 251.90000000000003 -2.3000000000000003Q245.00000000000003 0.0 235.20000000000002 0.0Q232.20000000000002 0.0 231.0 -4.5Q229.8 -9.0 229.8 -18.6Q229.8 -28.0 230.90000000000003 -32.6Q232.00000000000003 -37.2 235.20000000000002 -37.2Q243.4 -37.2 248.90000000000003 -38.300000000000004Q254.40000000000003 -39.400000000000006 259.0 -44.10000000000001Q263.6 -48.800000000000004 264.8 -58.800000000000004H281.40000000000003Q282.40000000000003 -36.0 295.8 -36.0Q302.6 -36.0 307.90000000000003 -41.400000000000006Q313.20000000000005 -46.800000000000004 315.8 -58.400000000000006L332.6 -55.800000000000004Q332.20000000000005 -52.2 332.20000000000005 -50.6Q332.20000000000005 -35.2 345.20000000000005 -35.2Q349.40000000000003 -35.2 355.8 -37.0Q354.0 -44.6 351.5 -52.0Q349.0 -59.400000000000006 348.40000000000003 -61.0L380.40000000000003 -68.4Q384.20000000000005 -57.0 384.20000000000005 -42.0Z"/><circle cx="102.0" cy="-88.2" r="17.0" fill="#FF5B14"/><circle cx="138.7" cy="-88.2" r="17.0" fill="#FF5B14"/><circle cx="168.8" cy="29.8" r="17.0" fill="#FF5B14"/><circle cx="205.5" cy="29.8" r="17.0" fill="#FF5B14"/><circle cx="313.7" cy="-116.2" r="17.0" fill="#FF5B14"/><circle cx="297.6" cy="-88.1" r="17.0" fill="#FF5B14"/><circle cx="334.3" cy="-88.1" r="17.0" fill="#FF5B14"/></g><g transform="translate(276.3 334.8) skewX(-8)"><path fill="#55595F" d="M22.678 -16.592000000000002V-16.184H15.64V-16.32Q15.64 -17.34 14.892000000000001 -18.020000000000003Q14.144000000000002 -18.700000000000003 12.614 -18.700000000000003Q11.118 -18.700000000000003 10.319 -18.258000000000003Q9.520000000000001 -17.816000000000003 9.520000000000001 -17.17Q9.520000000000001 -16.252000000000002 10.608 -15.810000000000002Q11.696000000000002 -15.368 14.110000000000001 -14.892000000000001Q16.932000000000002 -14.314000000000002 18.751 -13.685000000000002Q20.57 -13.056000000000001 21.93 -11.628Q23.290000000000003 -10.200000000000001 23.324 -7.752000000000001Q23.324 -3.604 20.519000000000002 -1.598Q17.714000000000002 0.40800000000000003 13.022 0.40800000000000003Q7.548000000000001 0.40800000000000003 4.505000000000001 -1.4280000000000002Q1.4620000000000002 -3.2640000000000002 1.4620000000000002 -7.922000000000001H8.568000000000001Q8.568000000000001 -6.154000000000001 9.486 -5.559000000000001Q10.404 -4.964 12.342 -4.964Q13.770000000000001 -4.964 14.705000000000002 -5.2700000000000005Q15.64 -5.5760000000000005 15.64 -6.5280000000000005Q15.64 -7.378 14.603000000000002 -7.803Q13.566 -8.228 11.22 -8.704Q8.364 -9.316 6.494000000000001 -9.979000000000001Q4.6240000000000006 -10.642000000000001 3.2300000000000004 -12.172Q1.836 -13.702000000000002 1.836 -16.32Q1.836 -20.162000000000003 4.811 -21.981Q7.7860000000000005 -23.8 12.342 -23.8Q16.830000000000002 -23.8 19.720000000000002 -21.981Q22.610000000000003 -20.162000000000003 22.678 -16.592000000000002ZM49.64 0.0V-8.874H41.378V0.0H33.864000000000004V-23.392000000000003H41.378V-14.858H49.64V-23.392000000000003H57.154V0.0ZM68.986 -23.392000000000003H89.21600000000001V-17.782H76.5V-14.552000000000001H87.38V-9.180000000000001H76.5V-5.61H89.45400000000001V0.0H68.986ZM113.79800000000002 -17.408V0.0H106.28400000000002V-17.408H98.60000000000001V-23.392000000000003H121.44800000000001V-17.408ZM154.80200000000002 -11.696000000000002Q154.80200000000002 -5.78 151.50400000000002 -2.686Q148.20600000000002 0.40800000000000003 142.15400000000002 0.40800000000000003Q136.10200000000003 0.40800000000000003 132.82100000000003 -2.669Q129.54000000000002 -5.746 129.54000000000002 -11.696000000000002Q129.54000000000002 -17.646 132.82100000000003 -20.723Q136.10200000000003 -23.8 142.15400000000002 -23.8Q148.20600000000002 -23.8 151.50400000000002 -20.706000000000003Q154.80200000000002 -17.612000000000002 154.80200000000002 -11.696000000000002ZM137.22400000000002 -12.784V-10.608Q137.22400000000002 -8.126000000000001 138.48200000000003 -6.664000000000001Q139.74 -5.202 142.15400000000002 -5.202Q144.568 -5.202 145.84300000000002 -6.664000000000001Q147.11800000000002 -8.126000000000001 147.11800000000002 -10.608V-12.784Q147.11800000000002 -15.266000000000002 145.84300000000002 -16.728Q144.568 -18.19 142.15400000000002 -18.19Q139.74 -18.19 138.48200000000003 -16.728Q137.22400000000002 -15.266000000000002 137.22400000000002 -12.784Z"/></g></svg>
+    <h1>لوحة التحكم</h1>
+    <p>ادخلي بالإيميل وكلمة المرور الخاصين بالمتجر.</p>
+    <label for="lEmail">الإيميل</label><input id="lEmail" type="email" autocomplete="username" dir="ltr" required>
+    <label for="lPass">كلمة المرور</label><input id="lPass" type="password" autocomplete="current-password" dir="ltr" required>
+    <p class="err" id="lErr" role="alert" hidden></p>
+    <button class="btn dark" id="lBtn">دخول</button>
+  </form>
+</section>
+<div class="app" hidden>
+  <aside class="side" aria-label="القائمة">
+    <svg class="logo" role="img" aria-label="شيتو" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 454 359"><g transform="translate(32.1 10.0) rotate(-7 86.8 33.0)"><rect width="173.6" height="66.1" rx="11.0" fill="#FF5B14"/><path fill="#FF5B14" d="M107.6 65.1 L121.5 82.1 L138.8 65.1Z"/><g transform="translate(16.0 40.5)"><path fill="#0F1012" d="M31.150000000000002 -6.050000000000001Q31.150000000000002 -2.4000000000000004 30.275000000000002 1.0Q29.400000000000002 4.4 27.8 6.6000000000000005Q20.8 8.75 14.9 8.75Q8.700000000000001 8.75 5.1000000000000005 5.975Q1.5 3.2 1.5 -2.6500000000000004Q1.5 -8.450000000000001 4.7 -15.8L11.600000000000001 -13.55Q9.8 -8.450000000000001 9.8 -5.65Q9.8 -2.8000000000000003 11.4 -1.6250000000000002Q13.0 -0.45 16.150000000000002 -0.45Q18.5 -0.45 23.55 -1.25Q23.55 -1.6 23.575000000000003 -2.075Q23.6 -2.5500000000000003 23.55 -3.1500000000000004Q19.650000000000002 -3.2 17.1 -4.800000000000001Q14.55 -6.4 14.55 -9.75Q14.55 -12.75 15.725000000000001 -15.25Q16.900000000000002 -17.75 18.875 -19.175Q20.85 -20.6 23.150000000000002 -20.6Q25.700000000000003 -20.6 27.525000000000002 -18.575000000000003Q29.35 -16.55 30.25 -13.225000000000001Q31.150000000000002 -9.9 31.150000000000002 -6.050000000000001ZM22.200000000000003 -11.0Q23.400000000000002 -10.850000000000001 24.700000000000003 -10.850000000000001Q25.8 -10.850000000000001 26.3 -10.9Q25.450000000000003 -11.950000000000001 24.175000000000004 -12.625Q22.900000000000002 -13.3 21.700000000000003 -13.3Q20.8 -13.3 20.225 -12.925Q19.650000000000002 -12.55 19.650000000000002 -11.850000000000001Q19.950000000000003 -11.3 22.200000000000003 -11.0ZM25.950000000000003 -23.550000000000004Q25.0 -23.950000000000003 23.55 -24.925Q22.1 -25.9 21.400000000000002 -26.700000000000003Q20.900000000000002 -25.800000000000004 20.1 -24.85Q19.3 -23.9 18.8 -23.550000000000004Q17.8 -24.0 16.25 -25.075Q14.700000000000001 -26.15 14.05 -26.9Q14.350000000000001 -27.950000000000003 15.55 -29.700000000000003Q16.75 -31.450000000000003 17.55 -31.450000000000003Q18.35 -31.450000000000003 19.950000000000003 -30.325000000000003Q21.55 -29.200000000000003 21.900000000000002 -28.450000000000003Q22.6 -29.700000000000003 23.35 -30.575000000000003Q24.1 -31.450000000000003 24.700000000000003 -31.450000000000003Q25.5 -31.450000000000003 27.225 -30.225Q28.950000000000003 -29.0 29.1 -28.300000000000004Q29.200000000000003 -27.550000000000004 28.0 -25.85Q26.8 -24.15 25.950000000000003 -23.550000000000004ZM36.75 -16.150000000000002Q36.9 -16.8 37.525000000000006 -17.925Q38.150000000000006 -19.05 38.95 -19.975Q39.75 -20.900000000000002 40.35 -21.0Q40.900000000000006 -21.1 42.025000000000006 -20.5Q43.150000000000006 -19.900000000000002 44.125 -19.025000000000002Q45.1 -18.150000000000002 45.2 -17.650000000000002Q45.400000000000006 -16.900000000000002 44.075 -15.025000000000002Q42.75 -13.15 41.85 -12.55Q40.800000000000004 -12.950000000000001 39.10000000000001 -14.125Q37.400000000000006 -15.3 36.75 -16.150000000000002ZM49.2 -4.65Q49.2 -2.25 48.900000000000006 -1.125Q48.6 0.0 47.85 0.0Q46.5 0.0 44.150000000000006 -0.4Q43.2 2.2 41.45 6.050000000000001Q40.300000000000004 8.55 39.22500000000001 10.525Q38.150000000000006 12.5 37.900000000000006 12.8Q36.050000000000004 12.15 33.5 10.350000000000001Q31.400000000000002 8.9 30.35 7.7Q33.35 3.6 35.6 -0.35000000000000003Q38.1 -4.800000000000001 39.7 -9.75L40.150000000000006 -10.05Q42.25 -9.600000000000001 44.475 -9.450000000000001Q46.7 -9.3 47.85 -9.3Q48.650000000000006 -9.3 48.925000000000004 -8.15Q49.2 -7.0 49.2 -4.65ZM60.6 -11.15Q60.6 -8.200000000000001 60.150000000000006 -5.750000000000001Q59.7 -3.3000000000000003 58.550000000000004 -1.25Q55.1 -0.15000000000000002 47.85 0.0Q47.1 0.0 46.8 -1.125Q46.5 -2.25 46.5 -4.65Q46.5 -7.0 46.775000000000006 -8.15Q47.050000000000004 -9.3 47.85 -9.3Q51.15 -9.3 53.400000000000006 -9.5Q53.300000000000004 -12.5 52.925000000000004 -16.65Q52.550000000000004 -20.8 52.15 -24.900000000000002L51.85 -27.85L59.900000000000006 -28.3Q60.6 -16.6 60.6 -11.15ZM94.70000000000002 15.55Q91.10000000000001 16.6 87.70000000000002 16.6Q84.4 16.6 81.525 15.825000000000001Q78.65 15.05 76.50000000000001 13.600000000000001Q74.15 12.0 72.875 9.65Q71.60000000000001 7.300000000000001 71.60000000000001 4.3Q71.60000000000001 0.65 73.275 -2.35Q74.95 -5.3500000000000005 77.95 -7.6000000000000005Q78.85000000000001 -8.25 78.95 -8.3Q76.25000000000001 -12.200000000000001 76.25000000000001 -15.8Q76.25000000000001 -19.6 78.95 -22.450000000000003Q80.4 -24.0 82.47500000000001 -25.025Q84.55000000000001 -26.05 87.05000000000001 -26.35Q88.15 -26.450000000000003 88.70000000000002 -26.450000000000003Q90.35000000000001 -26.450000000000003 92.00000000000001 -26.1Q92.25000000000001 -24.85 92.25000000000001 -21.25Q92.25000000000001 -19.650000000000002 92.15 -18.85Q88.4 -18.85 86.35000000000001 -18.45Q82.85000000000001 -17.8 82.85000000000001 -16.2Q82.85000000000001 -15.0 84.50000000000001 -13.450000000000001Q85.20000000000002 -12.75 86.75000000000001 -11.75Q90.4 -12.700000000000001 93.95000000000002 -13.0L94.15 -12.8Q94.15 -10.850000000000001 93.92500000000001 -7.950000000000001Q93.70000000000002 -5.050000000000001 93.4 -4.05Q91.25000000000001 -3.9000000000000004 88.67500000000001 -3.45Q86.10000000000001 -3.0 84.15 -2.2Q81.75000000000001 -1.25 80.30000000000001 0.10000000000000009Q78.85000000000001 1.4500000000000002 78.85000000000001 3.2Q78.85000000000001 5.45 81.35000000000001 6.6Q83.85000000000001 7.75 88.45000000000002 7.75Q90.60000000000001 7.75 93.70000000000002 7.3500000000000005Q94.00000000000001 8.4 94.37500000000001 11.275Q94.75000000000001 14.15 94.70000000000002 15.55ZM109.75 -4.65Q109.75 -2.25 109.45 -1.125Q109.15 0.0 108.4 0.0Q105.65 0.0 103.075 -0.35000000000000003Q100.5 -0.7000000000000001 98.75 -1.4500000000000002Q98.3 -3.25 98.0 -17.7L97.7 -27.85L105.75 -28.3Q106.2 -20.85 106.2 -14.600000000000001Q106.2 -12.700000000000001 106.10000000000001 -9.5Q107.35000000000001 -9.3 108.4 -9.3Q109.2 -9.3 109.475 -8.15Q109.75 -7.0 109.75 -4.65ZM129.3 -4.65Q129.3 -2.25 129.0 -1.125Q128.70000000000002 0.0 127.95 0.0Q122.85000000000001 0.0 120.2 -3.5H119.75Q118.7 -2.0 116.80000000000001 -1.25Q114.95 -0.5 113.15 -0.25Q111.35000000000001 0.0 108.4 0.0Q107.65 0.0 107.35000000000001 -1.125Q107.05000000000001 -2.25 107.05000000000001 -4.65Q107.05000000000001 -7.0 107.32500000000002 -8.15Q107.60000000000001 -9.3 108.4 -9.3Q111.15 -9.3 113.0 -9.65Q114.85000000000001 -10.0 116.35000000000001 -11.15Q117.85000000000001 -12.3 118.80000000000001 -14.600000000000001L123.0 -13.950000000000001Q122.95 -13.55 122.95 -12.850000000000001Q122.95 -10.75 124.05000000000001 -10.025Q125.15 -9.3 127.95 -9.3Q128.75 -9.3 129.025 -8.15Q129.3 -7.0 129.3 -4.65ZM123.15 -18.1Q122.20000000000002 -18.5 120.75000000000001 -19.475Q119.30000000000001 -20.45 118.60000000000001 -21.25Q118.10000000000001 -20.35 117.30000000000001 -19.4Q116.50000000000001 -18.45 116.00000000000001 -18.1Q115.00000000000001 -18.55 113.45000000000002 -19.625Q111.9 -20.7 111.25000000000001 -21.45Q111.55000000000001 -22.5 112.75000000000001 -24.25Q113.95000000000002 -26.0 114.75000000000001 -26.0Q115.55000000000001 -26.0 117.15 -24.875Q118.75000000000001 -23.75 119.10000000000001 -23.0Q119.80000000000001 -24.25 120.55000000000001 -25.125Q121.30000000000001 -26.0 121.9 -26.0Q122.70000000000002 -26.0 124.42500000000001 -24.775Q126.15 -23.55 126.30000000000001 -22.85Q126.4 -22.1 125.20000000000002 -20.4Q124.00000000000001 -18.7 123.15 -18.1ZM140.05 -10.55Q140.05 -7.8500000000000005 139.525 -5.45Q139.0 -3.0500000000000003 138.0 -1.4500000000000002Q133.45 0.0 127.95 0.0Q127.2 0.0 126.9 -1.125Q126.60000000000001 -2.25 126.60000000000001 -4.65Q126.60000000000001 -7.0 126.875 -8.15Q127.15 -9.3 127.95 -9.3Q131.1 -9.3 132.8 -9.75Q132.3 -11.850000000000001 131.1 -15.25L139.15 -17.1Q140.05 -14.25 140.05 -10.55ZM136.4 6.8500000000000005Q136.6 7.6000000000000005 135.27499999999998 9.475000000000001Q133.95 11.350000000000001 133.05 11.950000000000001Q132.0 11.55 130.3 10.375Q128.6 9.200000000000001 127.95 8.35Q128.1 7.7 128.725 6.575Q129.35 5.45 130.14999999999998 4.525Q130.95 3.6 131.55 3.5Q132.1 3.4000000000000004 133.225 4.0Q134.35 4.6000000000000005 135.325 5.4750000000000005Q136.3 6.3500000000000005 136.4 6.8500000000000005Z"/></g></g><g transform="translate(27.0 235.2) skewX(-8)"><path fill="#0F1012" d="M84.2 -18.6Q84.2 -9.0 83.0 -4.5Q81.80000000000001 0.0 78.80000000000001 0.0Q71.4 0.0 63.2 -1.2000000000000002Q58.2 13.4 50.2 26.7Q42.2 40.0 34.2 49.6Q27.8 47.2 18.3 40.900000000000006Q8.8 34.6 4.0 29.200000000000003Q4.6000000000000005 28.400000000000002 5.5 27.6Q6.4 26.8 7.2 25.8Q24.0 8.4 32.4 -4.2Q20.6 -6.800000000000001 12.600000000000001 -14.100000000000001Q4.6000000000000005 -21.400000000000002 4.6000000000000005 -32.4Q4.6000000000000005 -42.2 10.0 -52.5Q15.4 -62.800000000000004 23.7 -69.5Q32.0 -76.2 40.2 -76.2Q49.0 -76.2 55.400000000000006 -70.6Q61.800000000000004 -65.0 65.3 -56.2Q68.8 -47.400000000000006 69.4 -37.6Q75.8 -37.2 78.80000000000001 -37.2Q82.0 -37.2 83.1 -32.6Q84.2 -28.0 84.2 -18.6Z M35.4 -36.6Q40.2 -36.0 45.400000000000006 -36.0Q49.800000000000004 -36.0 51.800000000000004 -36.2Q48.400000000000006 -40.400000000000006 43.300000000000004 -43.10000000000001Q38.2 -45.800000000000004 33.4 -45.800000000000004Q29.8 -45.800000000000004 27.5 -44.300000000000004Q25.200000000000003 -42.800000000000004 25.200000000000003 -40.0Q26.400000000000002 -37.800000000000004 35.4 -36.6Z M162.40000000000003 -18.6Q162.40000000000003 -9.0 161.20000000000002 -4.5Q160.0 0.0 157.0 0.0Q136.60000000000002 0.0 126.00000000000001 -14.0H124.20000000000002Q120.00000000000001 -8.0 112.4 -5.0Q105.00000000000001 -2.0 97.80000000000001 -1.0Q90.60000000000001 0.0 78.80000000000001 0.0Q75.80000000000001 0.0 74.60000000000001 -4.5Q73.4 -9.0 73.4 -18.6Q73.4 -28.0 74.5 -32.6Q75.60000000000001 -37.2 78.80000000000001 -37.2Q89.80000000000001 -37.2 97.20000000000002 -38.6Q104.60000000000001 -40.0 110.60000000000002 -44.6Q116.60000000000002 -49.2 120.4 -58.400000000000006L137.20000000000002 -55.800000000000004Q137.0 -54.2 137.0 -51.400000000000006Q137.0 -43.0 141.4 -40.1Q145.8 -37.2 157.0 -37.2Q160.20000000000002 -37.2 161.3 -32.6Q162.40000000000003 -28.0 162.40000000000003 -18.6Z M240.60000000000002 -18.6Q240.60000000000002 -9.0 239.4 -4.5Q238.2 0.0 235.2 0.0Q214.8 0.0 204.2 -14.0H202.4Q198.2 -8.0 190.6 -5.0Q183.2 -2.0 176.0 -1.0Q168.8 0.0 157.0 0.0Q154.0 0.0 152.8 -4.5Q151.6 -9.0 151.6 -18.6Q151.6 -28.0 152.7 -32.6Q153.8 -37.2 157.0 -37.2Q168.0 -37.2 175.4 -38.6Q182.8 -40.0 188.8 -44.6Q194.8 -49.2 198.6 -58.400000000000006L215.4 -55.800000000000004Q215.2 -54.2 215.2 -51.400000000000006Q215.2 -43.0 219.6 -40.1Q224.0 -37.2 235.2 -37.2Q238.4 -37.2 239.5 -32.6Q240.60000000000002 -28.0 240.60000000000002 -18.6Z M384.20000000000005 -42.0Q384.20000000000005 -31.400000000000002 382.1 -21.8Q380.0 -12.200000000000001 376.0 -5.800000000000001Q362.40000000000003 0.6000000000000001 349.6 0.6000000000000001Q340.20000000000005 0.6000000000000001 332.90000000000003 -3.1000000000000005Q325.6 -6.800000000000001 321.20000000000005 -14.0H319.40000000000003Q315.0 -6.800000000000001 308.1 -2.9000000000000004Q301.20000000000005 1.0 292.8 1.0Q285.0 1.0 278.1 -2.5Q271.20000000000005 -6.0 267.20000000000005 -12.0H265.40000000000003Q258.8 -4.6000000000000005 251.90000000000003 -2.3000000000000003Q245.00000000000003 0.0 235.20000000000002 0.0Q232.20000000000002 0.0 231.0 -4.5Q229.8 -9.0 229.8 -18.6Q229.8 -28.0 230.90000000000003 -32.6Q232.00000000000003 -37.2 235.20000000000002 -37.2Q243.4 -37.2 248.90000000000003 -38.300000000000004Q254.40000000000003 -39.400000000000006 259.0 -44.10000000000001Q263.6 -48.800000000000004 264.8 -58.800000000000004H281.40000000000003Q282.40000000000003 -36.0 295.8 -36.0Q302.6 -36.0 307.90000000000003 -41.400000000000006Q313.20000000000005 -46.800000000000004 315.8 -58.400000000000006L332.6 -55.800000000000004Q332.20000000000005 -52.2 332.20000000000005 -50.6Q332.20000000000005 -35.2 345.20000000000005 -35.2Q349.40000000000003 -35.2 355.8 -37.0Q354.0 -44.6 351.5 -52.0Q349.0 -59.400000000000006 348.40000000000003 -61.0L380.40000000000003 -68.4Q384.20000000000005 -57.0 384.20000000000005 -42.0Z"/><circle cx="102.0" cy="-88.2" r="17.0" fill="#FF5B14"/><circle cx="138.7" cy="-88.2" r="17.0" fill="#FF5B14"/><circle cx="168.8" cy="29.8" r="17.0" fill="#FF5B14"/><circle cx="205.5" cy="29.8" r="17.0" fill="#FF5B14"/><circle cx="313.7" cy="-116.2" r="17.0" fill="#FF5B14"/><circle cx="297.6" cy="-88.1" r="17.0" fill="#FF5B14"/><circle cx="334.3" cy="-88.1" r="17.0" fill="#FF5B14"/></g><g transform="translate(276.3 334.8) skewX(-8)"><path fill="#55595F" d="M22.678 -16.592000000000002V-16.184H15.64V-16.32Q15.64 -17.34 14.892000000000001 -18.020000000000003Q14.144000000000002 -18.700000000000003 12.614 -18.700000000000003Q11.118 -18.700000000000003 10.319 -18.258000000000003Q9.520000000000001 -17.816000000000003 9.520000000000001 -17.17Q9.520000000000001 -16.252000000000002 10.608 -15.810000000000002Q11.696000000000002 -15.368 14.110000000000001 -14.892000000000001Q16.932000000000002 -14.314000000000002 18.751 -13.685000000000002Q20.57 -13.056000000000001 21.93 -11.628Q23.290000000000003 -10.200000000000001 23.324 -7.752000000000001Q23.324 -3.604 20.519000000000002 -1.598Q17.714000000000002 0.40800000000000003 13.022 0.40800000000000003Q7.548000000000001 0.40800000000000003 4.505000000000001 -1.4280000000000002Q1.4620000000000002 -3.2640000000000002 1.4620000000000002 -7.922000000000001H8.568000000000001Q8.568000000000001 -6.154000000000001 9.486 -5.559000000000001Q10.404 -4.964 12.342 -4.964Q13.770000000000001 -4.964 14.705000000000002 -5.2700000000000005Q15.64 -5.5760000000000005 15.64 -6.5280000000000005Q15.64 -7.378 14.603000000000002 -7.803Q13.566 -8.228 11.22 -8.704Q8.364 -9.316 6.494000000000001 -9.979000000000001Q4.6240000000000006 -10.642000000000001 3.2300000000000004 -12.172Q1.836 -13.702000000000002 1.836 -16.32Q1.836 -20.162000000000003 4.811 -21.981Q7.7860000000000005 -23.8 12.342 -23.8Q16.830000000000002 -23.8 19.720000000000002 -21.981Q22.610000000000003 -20.162000000000003 22.678 -16.592000000000002ZM49.64 0.0V-8.874H41.378V0.0H33.864000000000004V-23.392000000000003H41.378V-14.858H49.64V-23.392000000000003H57.154V0.0ZM68.986 -23.392000000000003H89.21600000000001V-17.782H76.5V-14.552000000000001H87.38V-9.180000000000001H76.5V-5.61H89.45400000000001V0.0H68.986ZM113.79800000000002 -17.408V0.0H106.28400000000002V-17.408H98.60000000000001V-23.392000000000003H121.44800000000001V-17.408ZM154.80200000000002 -11.696000000000002Q154.80200000000002 -5.78 151.50400000000002 -2.686Q148.20600000000002 0.40800000000000003 142.15400000000002 0.40800000000000003Q136.10200000000003 0.40800000000000003 132.82100000000003 -2.669Q129.54000000000002 -5.746 129.54000000000002 -11.696000000000002Q129.54000000000002 -17.646 132.82100000000003 -20.723Q136.10200000000003 -23.8 142.15400000000002 -23.8Q148.20600000000002 -23.8 151.50400000000002 -20.706000000000003Q154.80200000000002 -17.612000000000002 154.80200000000002 -11.696000000000002ZM137.22400000000002 -12.784V-10.608Q137.22400000000002 -8.126000000000001 138.48200000000003 -6.664000000000001Q139.74 -5.202 142.15400000000002 -5.202Q144.568 -5.202 145.84300000000002 -6.664000000000001Q147.11800000000002 -8.126000000000001 147.11800000000002 -10.608V-12.784Q147.11800000000002 -15.266000000000002 145.84300000000002 -16.728Q144.568 -18.19 142.15400000000002 -18.19Q139.74 -18.19 138.48200000000003 -16.728Q137.22400000000002 -15.266000000000002 137.22400000000002 -12.784Z"/></g></svg>
+    <nav id="sidenav"></nav>
+    <div class="foot">لوحة تحكم متجر شيتو<br><a href="/" target="_blank" rel="noopener">فتح المتجر</a> · <a href="#" data-act="logout">خروج</a></div>
+  </aside>
+  <div>
+    <div class="mtop"><svg class="logo" role="img" aria-label="شيتو" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 454 359"><g transform="translate(32.1 10.0) rotate(-7 86.8 33.0)"><rect width="173.6" height="66.1" rx="11.0" fill="#FF5B14"/><path fill="#FF5B14" d="M107.6 65.1 L121.5 82.1 L138.8 65.1Z"/><g transform="translate(16.0 40.5)"><path fill="#0F1012" d="M31.150000000000002 -6.050000000000001Q31.150000000000002 -2.4000000000000004 30.275000000000002 1.0Q29.400000000000002 4.4 27.8 6.6000000000000005Q20.8 8.75 14.9 8.75Q8.700000000000001 8.75 5.1000000000000005 5.975Q1.5 3.2 1.5 -2.6500000000000004Q1.5 -8.450000000000001 4.7 -15.8L11.600000000000001 -13.55Q9.8 -8.450000000000001 9.8 -5.65Q9.8 -2.8000000000000003 11.4 -1.6250000000000002Q13.0 -0.45 16.150000000000002 -0.45Q18.5 -0.45 23.55 -1.25Q23.55 -1.6 23.575000000000003 -2.075Q23.6 -2.5500000000000003 23.55 -3.1500000000000004Q19.650000000000002 -3.2 17.1 -4.800000000000001Q14.55 -6.4 14.55 -9.75Q14.55 -12.75 15.725000000000001 -15.25Q16.900000000000002 -17.75 18.875 -19.175Q20.85 -20.6 23.150000000000002 -20.6Q25.700000000000003 -20.6 27.525000000000002 -18.575000000000003Q29.35 -16.55 30.25 -13.225000000000001Q31.150000000000002 -9.9 31.150000000000002 -6.050000000000001ZM22.200000000000003 -11.0Q23.400000000000002 -10.850000000000001 24.700000000000003 -10.850000000000001Q25.8 -10.850000000000001 26.3 -10.9Q25.450000000000003 -11.950000000000001 24.175000000000004 -12.625Q22.900000000000002 -13.3 21.700000000000003 -13.3Q20.8 -13.3 20.225 -12.925Q19.650000000000002 -12.55 19.650000000000002 -11.850000000000001Q19.950000000000003 -11.3 22.200000000000003 -11.0ZM25.950000000000003 -23.550000000000004Q25.0 -23.950000000000003 23.55 -24.925Q22.1 -25.9 21.400000000000002 -26.700000000000003Q20.900000000000002 -25.800000000000004 20.1 -24.85Q19.3 -23.9 18.8 -23.550000000000004Q17.8 -24.0 16.25 -25.075Q14.700000000000001 -26.15 14.05 -26.9Q14.350000000000001 -27.950000000000003 15.55 -29.700000000000003Q16.75 -31.450000000000003 17.55 -31.450000000000003Q18.35 -31.450000000000003 19.950000000000003 -30.325000000000003Q21.55 -29.200000000000003 21.900000000000002 -28.450000000000003Q22.6 -29.700000000000003 23.35 -30.575000000000003Q24.1 -31.450000000000003 24.700000000000003 -31.450000000000003Q25.5 -31.450000000000003 27.225 -30.225Q28.950000000000003 -29.0 29.1 -28.300000000000004Q29.200000000000003 -27.550000000000004 28.0 -25.85Q26.8 -24.15 25.950000000000003 -23.550000000000004ZM36.75 -16.150000000000002Q36.9 -16.8 37.525000000000006 -17.925Q38.150000000000006 -19.05 38.95 -19.975Q39.75 -20.900000000000002 40.35 -21.0Q40.900000000000006 -21.1 42.025000000000006 -20.5Q43.150000000000006 -19.900000000000002 44.125 -19.025000000000002Q45.1 -18.150000000000002 45.2 -17.650000000000002Q45.400000000000006 -16.900000000000002 44.075 -15.025000000000002Q42.75 -13.15 41.85 -12.55Q40.800000000000004 -12.950000000000001 39.10000000000001 -14.125Q37.400000000000006 -15.3 36.75 -16.150000000000002ZM49.2 -4.65Q49.2 -2.25 48.900000000000006 -1.125Q48.6 0.0 47.85 0.0Q46.5 0.0 44.150000000000006 -0.4Q43.2 2.2 41.45 6.050000000000001Q40.300000000000004 8.55 39.22500000000001 10.525Q38.150000000000006 12.5 37.900000000000006 12.8Q36.050000000000004 12.15 33.5 10.350000000000001Q31.400000000000002 8.9 30.35 7.7Q33.35 3.6 35.6 -0.35000000000000003Q38.1 -4.800000000000001 39.7 -9.75L40.150000000000006 -10.05Q42.25 -9.600000000000001 44.475 -9.450000000000001Q46.7 -9.3 47.85 -9.3Q48.650000000000006 -9.3 48.925000000000004 -8.15Q49.2 -7.0 49.2 -4.65ZM60.6 -11.15Q60.6 -8.200000000000001 60.150000000000006 -5.750000000000001Q59.7 -3.3000000000000003 58.550000000000004 -1.25Q55.1 -0.15000000000000002 47.85 0.0Q47.1 0.0 46.8 -1.125Q46.5 -2.25 46.5 -4.65Q46.5 -7.0 46.775000000000006 -8.15Q47.050000000000004 -9.3 47.85 -9.3Q51.15 -9.3 53.400000000000006 -9.5Q53.300000000000004 -12.5 52.925000000000004 -16.65Q52.550000000000004 -20.8 52.15 -24.900000000000002L51.85 -27.85L59.900000000000006 -28.3Q60.6 -16.6 60.6 -11.15ZM94.70000000000002 15.55Q91.10000000000001 16.6 87.70000000000002 16.6Q84.4 16.6 81.525 15.825000000000001Q78.65 15.05 76.50000000000001 13.600000000000001Q74.15 12.0 72.875 9.65Q71.60000000000001 7.300000000000001 71.60000000000001 4.3Q71.60000000000001 0.65 73.275 -2.35Q74.95 -5.3500000000000005 77.95 -7.6000000000000005Q78.85000000000001 -8.25 78.95 -8.3Q76.25000000000001 -12.200000000000001 76.25000000000001 -15.8Q76.25000000000001 -19.6 78.95 -22.450000000000003Q80.4 -24.0 82.47500000000001 -25.025Q84.55000000000001 -26.05 87.05000000000001 -26.35Q88.15 -26.450000000000003 88.70000000000002 -26.450000000000003Q90.35000000000001 -26.450000000000003 92.00000000000001 -26.1Q92.25000000000001 -24.85 92.25000000000001 -21.25Q92.25000000000001 -19.650000000000002 92.15 -18.85Q88.4 -18.85 86.35000000000001 -18.45Q82.85000000000001 -17.8 82.85000000000001 -16.2Q82.85000000000001 -15.0 84.50000000000001 -13.450000000000001Q85.20000000000002 -12.75 86.75000000000001 -11.75Q90.4 -12.700000000000001 93.95000000000002 -13.0L94.15 -12.8Q94.15 -10.850000000000001 93.92500000000001 -7.950000000000001Q93.70000000000002 -5.050000000000001 93.4 -4.05Q91.25000000000001 -3.9000000000000004 88.67500000000001 -3.45Q86.10000000000001 -3.0 84.15 -2.2Q81.75000000000001 -1.25 80.30000000000001 0.10000000000000009Q78.85000000000001 1.4500000000000002 78.85000000000001 3.2Q78.85000000000001 5.45 81.35000000000001 6.6Q83.85000000000001 7.75 88.45000000000002 7.75Q90.60000000000001 7.75 93.70000000000002 7.3500000000000005Q94.00000000000001 8.4 94.37500000000001 11.275Q94.75000000000001 14.15 94.70000000000002 15.55ZM109.75 -4.65Q109.75 -2.25 109.45 -1.125Q109.15 0.0 108.4 0.0Q105.65 0.0 103.075 -0.35000000000000003Q100.5 -0.7000000000000001 98.75 -1.4500000000000002Q98.3 -3.25 98.0 -17.7L97.7 -27.85L105.75 -28.3Q106.2 -20.85 106.2 -14.600000000000001Q106.2 -12.700000000000001 106.10000000000001 -9.5Q107.35000000000001 -9.3 108.4 -9.3Q109.2 -9.3 109.475 -8.15Q109.75 -7.0 109.75 -4.65ZM129.3 -4.65Q129.3 -2.25 129.0 -1.125Q128.70000000000002 0.0 127.95 0.0Q122.85000000000001 0.0 120.2 -3.5H119.75Q118.7 -2.0 116.80000000000001 -1.25Q114.95 -0.5 113.15 -0.25Q111.35000000000001 0.0 108.4 0.0Q107.65 0.0 107.35000000000001 -1.125Q107.05000000000001 -2.25 107.05000000000001 -4.65Q107.05000000000001 -7.0 107.32500000000002 -8.15Q107.60000000000001 -9.3 108.4 -9.3Q111.15 -9.3 113.0 -9.65Q114.85000000000001 -10.0 116.35000000000001 -11.15Q117.85000000000001 -12.3 118.80000000000001 -14.600000000000001L123.0 -13.950000000000001Q122.95 -13.55 122.95 -12.850000000000001Q122.95 -10.75 124.05000000000001 -10.025Q125.15 -9.3 127.95 -9.3Q128.75 -9.3 129.025 -8.15Q129.3 -7.0 129.3 -4.65ZM123.15 -18.1Q122.20000000000002 -18.5 120.75000000000001 -19.475Q119.30000000000001 -20.45 118.60000000000001 -21.25Q118.10000000000001 -20.35 117.30000000000001 -19.4Q116.50000000000001 -18.45 116.00000000000001 -18.1Q115.00000000000001 -18.55 113.45000000000002 -19.625Q111.9 -20.7 111.25000000000001 -21.45Q111.55000000000001 -22.5 112.75000000000001 -24.25Q113.95000000000002 -26.0 114.75000000000001 -26.0Q115.55000000000001 -26.0 117.15 -24.875Q118.75000000000001 -23.75 119.10000000000001 -23.0Q119.80000000000001 -24.25 120.55000000000001 -25.125Q121.30000000000001 -26.0 121.9 -26.0Q122.70000000000002 -26.0 124.42500000000001 -24.775Q126.15 -23.55 126.30000000000001 -22.85Q126.4 -22.1 125.20000000000002 -20.4Q124.00000000000001 -18.7 123.15 -18.1ZM140.05 -10.55Q140.05 -7.8500000000000005 139.525 -5.45Q139.0 -3.0500000000000003 138.0 -1.4500000000000002Q133.45 0.0 127.95 0.0Q127.2 0.0 126.9 -1.125Q126.60000000000001 -2.25 126.60000000000001 -4.65Q126.60000000000001 -7.0 126.875 -8.15Q127.15 -9.3 127.95 -9.3Q131.1 -9.3 132.8 -9.75Q132.3 -11.850000000000001 131.1 -15.25L139.15 -17.1Q140.05 -14.25 140.05 -10.55ZM136.4 6.8500000000000005Q136.6 7.6000000000000005 135.27499999999998 9.475000000000001Q133.95 11.350000000000001 133.05 11.950000000000001Q132.0 11.55 130.3 10.375Q128.6 9.200000000000001 127.95 8.35Q128.1 7.7 128.725 6.575Q129.35 5.45 130.14999999999998 4.525Q130.95 3.6 131.55 3.5Q132.1 3.4000000000000004 133.225 4.0Q134.35 4.6000000000000005 135.325 5.4750000000000005Q136.3 6.3500000000000005 136.4 6.8500000000000005Z"/></g></g><g transform="translate(27.0 235.2) skewX(-8)"><path fill="#0F1012" d="M84.2 -18.6Q84.2 -9.0 83.0 -4.5Q81.80000000000001 0.0 78.80000000000001 0.0Q71.4 0.0 63.2 -1.2000000000000002Q58.2 13.4 50.2 26.7Q42.2 40.0 34.2 49.6Q27.8 47.2 18.3 40.900000000000006Q8.8 34.6 4.0 29.200000000000003Q4.6000000000000005 28.400000000000002 5.5 27.6Q6.4 26.8 7.2 25.8Q24.0 8.4 32.4 -4.2Q20.6 -6.800000000000001 12.600000000000001 -14.100000000000001Q4.6000000000000005 -21.400000000000002 4.6000000000000005 -32.4Q4.6000000000000005 -42.2 10.0 -52.5Q15.4 -62.800000000000004 23.7 -69.5Q32.0 -76.2 40.2 -76.2Q49.0 -76.2 55.400000000000006 -70.6Q61.800000000000004 -65.0 65.3 -56.2Q68.8 -47.400000000000006 69.4 -37.6Q75.8 -37.2 78.80000000000001 -37.2Q82.0 -37.2 83.1 -32.6Q84.2 -28.0 84.2 -18.6Z M35.4 -36.6Q40.2 -36.0 45.400000000000006 -36.0Q49.800000000000004 -36.0 51.800000000000004 -36.2Q48.400000000000006 -40.400000000000006 43.300000000000004 -43.10000000000001Q38.2 -45.800000000000004 33.4 -45.800000000000004Q29.8 -45.800000000000004 27.5 -44.300000000000004Q25.200000000000003 -42.800000000000004 25.200000000000003 -40.0Q26.400000000000002 -37.800000000000004 35.4 -36.6Z M162.40000000000003 -18.6Q162.40000000000003 -9.0 161.20000000000002 -4.5Q160.0 0.0 157.0 0.0Q136.60000000000002 0.0 126.00000000000001 -14.0H124.20000000000002Q120.00000000000001 -8.0 112.4 -5.0Q105.00000000000001 -2.0 97.80000000000001 -1.0Q90.60000000000001 0.0 78.80000000000001 0.0Q75.80000000000001 0.0 74.60000000000001 -4.5Q73.4 -9.0 73.4 -18.6Q73.4 -28.0 74.5 -32.6Q75.60000000000001 -37.2 78.80000000000001 -37.2Q89.80000000000001 -37.2 97.20000000000002 -38.6Q104.60000000000001 -40.0 110.60000000000002 -44.6Q116.60000000000002 -49.2 120.4 -58.400000000000006L137.20000000000002 -55.800000000000004Q137.0 -54.2 137.0 -51.400000000000006Q137.0 -43.0 141.4 -40.1Q145.8 -37.2 157.0 -37.2Q160.20000000000002 -37.2 161.3 -32.6Q162.40000000000003 -28.0 162.40000000000003 -18.6Z M240.60000000000002 -18.6Q240.60000000000002 -9.0 239.4 -4.5Q238.2 0.0 235.2 0.0Q214.8 0.0 204.2 -14.0H202.4Q198.2 -8.0 190.6 -5.0Q183.2 -2.0 176.0 -1.0Q168.8 0.0 157.0 0.0Q154.0 0.0 152.8 -4.5Q151.6 -9.0 151.6 -18.6Q151.6 -28.0 152.7 -32.6Q153.8 -37.2 157.0 -37.2Q168.0 -37.2 175.4 -38.6Q182.8 -40.0 188.8 -44.6Q194.8 -49.2 198.6 -58.400000000000006L215.4 -55.800000000000004Q215.2 -54.2 215.2 -51.400000000000006Q215.2 -43.0 219.6 -40.1Q224.0 -37.2 235.2 -37.2Q238.4 -37.2 239.5 -32.6Q240.60000000000002 -28.0 240.60000000000002 -18.6Z M384.20000000000005 -42.0Q384.20000000000005 -31.400000000000002 382.1 -21.8Q380.0 -12.200000000000001 376.0 -5.800000000000001Q362.40000000000003 0.6000000000000001 349.6 0.6000000000000001Q340.20000000000005 0.6000000000000001 332.90000000000003 -3.1000000000000005Q325.6 -6.800000000000001 321.20000000000005 -14.0H319.40000000000003Q315.0 -6.800000000000001 308.1 -2.9000000000000004Q301.20000000000005 1.0 292.8 1.0Q285.0 1.0 278.1 -2.5Q271.20000000000005 -6.0 267.20000000000005 -12.0H265.40000000000003Q258.8 -4.6000000000000005 251.90000000000003 -2.3000000000000003Q245.00000000000003 0.0 235.20000000000002 0.0Q232.20000000000002 0.0 231.0 -4.5Q229.8 -9.0 229.8 -18.6Q229.8 -28.0 230.90000000000003 -32.6Q232.00000000000003 -37.2 235.20000000000002 -37.2Q243.4 -37.2 248.90000000000003 -38.300000000000004Q254.40000000000003 -39.400000000000006 259.0 -44.10000000000001Q263.6 -48.800000000000004 264.8 -58.800000000000004H281.40000000000003Q282.40000000000003 -36.0 295.8 -36.0Q302.6 -36.0 307.90000000000003 -41.400000000000006Q313.20000000000005 -46.800000000000004 315.8 -58.400000000000006L332.6 -55.800000000000004Q332.20000000000005 -52.2 332.20000000000005 -50.6Q332.20000000000005 -35.2 345.20000000000005 -35.2Q349.40000000000003 -35.2 355.8 -37.0Q354.0 -44.6 351.5 -52.0Q349.0 -59.400000000000006 348.40000000000003 -61.0L380.40000000000003 -68.4Q384.20000000000005 -57.0 384.20000000000005 -42.0Z"/><circle cx="102.0" cy="-88.2" r="17.0" fill="#FF5B14"/><circle cx="138.7" cy="-88.2" r="17.0" fill="#FF5B14"/><circle cx="168.8" cy="29.8" r="17.0" fill="#FF5B14"/><circle cx="205.5" cy="29.8" r="17.0" fill="#FF5B14"/><circle cx="313.7" cy="-116.2" r="17.0" fill="#FF5B14"/><circle cx="297.6" cy="-88.1" r="17.0" fill="#FF5B14"/><circle cx="334.3" cy="-88.1" r="17.0" fill="#FF5B14"/></g><g transform="translate(276.3 334.8) skewX(-8)"><path fill="#55595F" d="M22.678 -16.592000000000002V-16.184H15.64V-16.32Q15.64 -17.34 14.892000000000001 -18.020000000000003Q14.144000000000002 -18.700000000000003 12.614 -18.700000000000003Q11.118 -18.700000000000003 10.319 -18.258000000000003Q9.520000000000001 -17.816000000000003 9.520000000000001 -17.17Q9.520000000000001 -16.252000000000002 10.608 -15.810000000000002Q11.696000000000002 -15.368 14.110000000000001 -14.892000000000001Q16.932000000000002 -14.314000000000002 18.751 -13.685000000000002Q20.57 -13.056000000000001 21.93 -11.628Q23.290000000000003 -10.200000000000001 23.324 -7.752000000000001Q23.324 -3.604 20.519000000000002 -1.598Q17.714000000000002 0.40800000000000003 13.022 0.40800000000000003Q7.548000000000001 0.40800000000000003 4.505000000000001 -1.4280000000000002Q1.4620000000000002 -3.2640000000000002 1.4620000000000002 -7.922000000000001H8.568000000000001Q8.568000000000001 -6.154000000000001 9.486 -5.559000000000001Q10.404 -4.964 12.342 -4.964Q13.770000000000001 -4.964 14.705000000000002 -5.2700000000000005Q15.64 -5.5760000000000005 15.64 -6.5280000000000005Q15.64 -7.378 14.603000000000002 -7.803Q13.566 -8.228 11.22 -8.704Q8.364 -9.316 6.494000000000001 -9.979000000000001Q4.6240000000000006 -10.642000000000001 3.2300000000000004 -12.172Q1.836 -13.702000000000002 1.836 -16.32Q1.836 -20.162000000000003 4.811 -21.981Q7.7860000000000005 -23.8 12.342 -23.8Q16.830000000000002 -23.8 19.720000000000002 -21.981Q22.610000000000003 -20.162000000000003 22.678 -16.592000000000002ZM49.64 0.0V-8.874H41.378V0.0H33.864000000000004V-23.392000000000003H41.378V-14.858H49.64V-23.392000000000003H57.154V0.0ZM68.986 -23.392000000000003H89.21600000000001V-17.782H76.5V-14.552000000000001H87.38V-9.180000000000001H76.5V-5.61H89.45400000000001V0.0H68.986ZM113.79800000000002 -17.408V0.0H106.28400000000002V-17.408H98.60000000000001V-23.392000000000003H121.44800000000001V-17.408ZM154.80200000000002 -11.696000000000002Q154.80200000000002 -5.78 151.50400000000002 -2.686Q148.20600000000002 0.40800000000000003 142.15400000000002 0.40800000000000003Q136.10200000000003 0.40800000000000003 132.82100000000003 -2.669Q129.54000000000002 -5.746 129.54000000000002 -11.696000000000002Q129.54000000000002 -17.646 132.82100000000003 -20.723Q136.10200000000003 -23.8 142.15400000000002 -23.8Q148.20600000000002 -23.8 151.50400000000002 -20.706000000000003Q154.80200000000002 -17.612000000000002 154.80200000000002 -11.696000000000002ZM137.22400000000002 -12.784V-10.608Q137.22400000000002 -8.126000000000001 138.48200000000003 -6.664000000000001Q139.74 -5.202 142.15400000000002 -5.202Q144.568 -5.202 145.84300000000002 -6.664000000000001Q147.11800000000002 -8.126000000000001 147.11800000000002 -10.608V-12.784Q147.11800000000002 -15.266000000000002 145.84300000000002 -16.728Q144.568 -18.19 142.15400000000002 -18.19Q139.74 -18.19 138.48200000000003 -16.728Q137.22400000000002 -15.266000000000002 137.22400000000002 -12.784Z"/></g></svg><button class="btn sm pri" data-act="newProduct"><svg><use href="#i-plus"/></svg>منتج</button></div>
+    <main id="main" tabindex="-1"></main>
+  </div>
+</div>
+<nav class="btm" id="btmnav" aria-label="القائمة" hidden></nav>
+
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT">
+  <div class="sh"><h2 id="sheetT"></h2><button class="x" id="closeSheet" aria-label="إغلاق">×</button></div>
+  <div class="sb" id="sheetB"></div>
+  <div class="sf" id="sheetF"></div>
+</aside>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo" hidden>تراجع</button></div>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => Number(n || 0).toLocaleString("en-US") + " ج";
+
+const CATS = ["دواسات أرضية","فرش الصندوق","كسوة المقاعد","عجلة القيادة","الإضاءة","الشاشات والكاميرات","المعطرات"];
+const CAT_IMG = {"دواسات أرضية":"mat","فرش الصندوق":"trunk","كسوة المقاعد":"seat","عجلة القيادة":"wheel","الإضاءة":"led","الشاشات والكاميرات":"screen","المعطرات":"fresh"};
+const MAKES = {"Toyota":["Corolla","Yaris","Fortuner","Camry","Rush"],"Hyundai":["Elantra","Accent","Tucson","i10","Creta"],"Kia":["Cerato","Sportage","Pegas","Picanto","Sorento"],"Nissan":["Sunny","Sentra","Qashqai","Juke"],"Chevrolet":["Optra","Aveo","Lanos","Cruze"],"MG":["ZS","MG5","RX5"],"Mitsubishi":["Lancer","Attrage","Xpander","Eclipse Cross"],"Skoda":["Octavia","Kodiaq","Kamiq"],"Renault":["Logan","Duster","Megane"],"Peugeot":["301","508","2008","3008"],"Chery":["Tiggo 4","Tiggo 7","Arrizo 5"],"BYD":["F3"]};
+
+const C = window.SHETO_CONFIG || {};
+const sb = window.supabase && C.supabaseUrl && !C.supabaseUrl.includes("YOUR-") ? window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey) : null;
+
+let db = { products: [], orders: [], settings: null };
+const P = c => db.products.find(p => p.code === c);
+const ST = { new:["جديد","st-new"], prep:["قيد التجهيز","st-prep"], ship:["تم الشحن","st-ship"], done:["تم التسليم","st-done"], cancel:["ملغي","st-cancel"] };
+const FLOW = ["new","prep","ship","done"];
+const NEXT = { new:"ابدأ التجهيز", prep:"تم الشحن", ship:"تم التسليم" };
+const NEXT_PICKUP = { new:"ابدأ التجهيز", prep:"جاهز وتم الاستلام" };
+const payPill = o => o.pm === "online" ? (o.paid ? '<span class="pill pay-paid">مدفوع أونلاين</span>' : '<span class="pill pay-wait">بانتظار الدفع أونلاين</span>') : (o.paid ? '<span class="pill pay-paid">تم التحصيل</span>' : `<span class="pill pay-cod">${o.dm === "pickup" ? "الدفع في المحل" : "عند الاستلام"}</span>`);
+const pic = p => p.photo ? `<img src="${esc(p.photo)}" alt="">` : `<svg viewBox="0 0 400 400" aria-hidden="true"><use href="#r-${CAT_IMG[p.cat] || "mat"}"/></svg>`;
+const fitsText = f => f ? `${f.make} ${f.model} ${f.y1}-${f.y2}` : "جميع السيارات";
+const wa = (ph, t) => `https://wa.me/2${String(ph).replace(/\D/g, "")}?text=${encodeURIComponent(t)}`;
+const dayStart = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const daysAgo = iso => Math.round((dayStart(new Date()) - dayStart(new Date(iso))) / 864e5);
+const when = iso => { const d = new Date(iso), n = daysAgo(iso), t = d.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" }); return n === 0 ? `اليوم ${t}` : n === 1 ? `أمس ${t}` : d.toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); };
+
+const mapP = r => ({ code: r.code, name: r.name, cat: r.category, price: +r.price, old: r.old_price ? +r.old_price : null, qty: r.qty, res: r.reserved, show: r.visible, desc: r.description || "", photo: r.photo_url || null,
+  fits: r.make ? { make: r.make, model: r.model, y1: r.year_from, y2: r.year_to } : null });
+const unmapP = p => ({ code: p.code, name: p.name, category: p.cat, price: p.price, old_price: p.old || null, qty: p.qty, reserved: p.res, visible: p.show, description: p.desc, photo_url: p.photo || null,
+  make: p.fits ? p.fits.make : null, model: p.fits ? p.fits.model : null, year_from: p.fits ? p.fits.y1 : null, year_to: p.fits ? p.fits.y2 : null, updated_at: new Date().toISOString() });
+const mapO = r => ({ id: r.id, created: r.created_at, at: when(r.created_at), ago: daysAgo(r.created_at), name: r.customer_name, phone: r.phone, gov: r.governorate || "", city: r.city || "", addr: r.address || "", note: r.note || "",
+  dm: r.delivery, pm: r.payment, paid: r.paid, st: r.status, items: r.items || [], sub: +r.subtotal, ship: +r.shipping, cod: +r.cod_fee, total: +r.total });
+
+async function loadAll() {
+  const [pr, or, se] = await Promise.all([
+    sb.from("products").select("*").order("created_at", { ascending: false }),
+    sb.from("orders").select("*").order("created_at", { ascending: false }).limit(500),
+    sb.from("settings").select("*").eq("id", 1).single()
+  ]);
+  const err = pr.error || or.error || se.error; if (err) throw err;
+  db.products = pr.data.map(mapP); db.orders = or.data.map(mapO); db.settings = se.data;
+}
+async function loadOrders() { const { data, error } = await sb.from("orders").select("*").order("created_at", { ascending: false }).limit(500); if (!error) db.orders = data.map(mapO); }
+async function loadProducts() { const { data, error } = await sb.from("products").select("*").order("created_at", { ascending: false }); if (!error) db.products = data.map(mapP); }
+
+let view = "home", oFilter = "active", pFilter = "all", pq = "", oq = "", undoFn = null, tt, delArm = null;
+function toast(msg, undo) {
+  $("#toastT").textContent = msg; undoFn = undo || null; $("#undo").hidden = !undo;
+  $("#toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("#toast").classList.remove("on"), 4500);
+}
+$("#undo").onclick = async () => { const f = undoFn; undoFn = null; $("#toast").classList.remove("on"); if (f) { await f(); render(); } };
+const fail = (e, msg) => { console.error(e); toast(msg || "حصل خطأ ولم يُحفظ التغيير. تأكد من الإنترنت وحاول مرة أخرى."); };
+
+const TABS = [["home","الرئيسية","i-home"],["orders","الطلبات","i-orders"],["products","المنتجات والمخزون","i-box"],["settings","الإعدادات","i-gear"]];
+function nav() {
+  const pending = db.orders.filter(o => o.st === "new").length;
+  const html = TABS.map(([k, l, i]) => `<button class="tab" data-view="${k}" ${view === k ? 'aria-current="page"' : ""}><svg><use href="#${i}"/></svg><span>${k === "products" && innerWidth < 860 ? "المنتجات" : l}</span>${k === "orders" && pending ? `<span class="n">${pending}</span>` : ""}</button>`).join("");
+  $("#sidenav").innerHTML = html; $("#btmnav").innerHTML = html;
+}
+
+// ---------- views ----------
+function home() {
+  const live = db.orders.filter(o => o.st !== "cancel");
+  const today = live.filter(o => o.ago === 0), week = live.filter(o => o.ago < 7);
+  const todo = db.orders.filter(o => o.st === "new" || o.st === "prep");
+  const low = db.products.filter(p => p.qty <= 1 && p.show);
+  const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return i === 6 ? "اليوم" : d.toLocaleDateString("ar-EG", { weekday: "long" }); });
+  const byDay = days.map((_, i) => week.filter(o => o.ago === 6 - i).reduce((a, o) => a + o.total, 0));
+  const mx = Math.max(...byDay, 1);
+  const codDue = db.orders.filter(o => o.pm === "cod" && !o.paid && o.st === "ship").reduce((a, o) => a + o.total, 0);
+  const noPhoto = db.products.filter(p => !p.photo && p.show).length;
+  const h = new Date().getHours();
+  return `<div class="top"><div><h1>${h < 12 ? "صباح الخير" : "مساء الخير"}</h1><p>ملخص المتجر اليوم.</p></div><button class="btn pri" data-act="newProduct"><svg><use href="#i-plus"/></svg>إضافة منتج</button></div>
+  ${!db.products.length ? `<section class="card panel" style="margin-bottom:16px;background:var(--or-soft);border-color:var(--or-soft)"><h2>ابدأ بإضافة أول منتج</h2><p style="margin:0 0 12px">المتجر شغال، والمنتجات اللي تضيفيها هنا هتظهر عليه علطول.</p><button class="btn dark" data-act="newProduct">إضافة منتج</button></section>` : ""}
+  <div class="kpis">
+    <button class="card kpi hot" data-view="orders" data-of="new" style="text-align:start;cursor:pointer"><span>طلبات جديدة تحتاج تأكيد</span><b>${db.orders.filter(o => o.st === "new").length}</b><small>اضغط لعرضها</small></button>
+    <div class="card kpi"><span>مبيعات اليوم</span><b>${money(today.reduce((a, o) => a + o.total, 0))}</b><small>${today.length} طلب</small></div>
+    <div class="card kpi"><span>مبيعات آخر 7 أيام</span><b>${money(week.reduce((a, o) => a + o.total, 0))}</b><small>${week.length} طلب</small></div>
+    <div class="card kpi"><span>مبالغ مع شركة الشحن</span><b>${money(codDue)}</b><small>طلبات عند الاستلام لم تُحصَّل</small></div>
+  </div>
+  <div class="cols">
+    <section class="card panel"><h2>يحتاج إجراء الآن <button data-view="orders">كل الطلبات</button></h2>
+      <div class="list">${todo.length ? todo.map(orow).join("") : '<div class="empty">لا توجد طلبات تنتظر.</div>'}</div></section>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <section class="card panel"><h2>مخزون قارب على النفاد <button data-view="products" data-pf="low">إدارة المخزون</button></h2>
+        <div class="list">${low.length ? low.map(p => `<div class="prow" style="padding:10px 0"><div class="img">${pic(p)}</div><div><div class="t" data-edit="${esc(p.code)}">${esc(p.name)}</div><div class="s">${esc(fitsText(p.fits))}</div></div>${stepper(p)}</div>`).join("") : '<div class="empty">المخزون كله تمام.</div>'}</div>
+        ${noPhoto ? `<p class="note" style="margin-top:8px">${noPhoto} منتج ظاهر بدون صورة حقيقية. <button class="btn sm ghost" data-view="products" data-pf="nophoto">عرضها</button></p>` : ""}</section>
+      <section class="card panel"><h2>المبيعات آخر 7 أيام</h2>
+        <div class="bars">${byDay.map((v, i) => `<div class="${i === 6 ? "today" : ""}"><i style="height:${Math.max(4, v / mx * 100)}%">${v ? `<em>${v >= 1000 ? (v / 1000).toFixed(1) + "k" : v}</em>` : ""}</i>${esc(days[i])}</div>`).join("")}</div></section>
+    </div>
+  </div>`;
+}
+const orow = o => `<button class="row" data-order="${esc(o.id)}"><div class="av">${esc((o.name.trim()[0]) || "؟")}</div><div><div class="t">${esc(o.name)} <span class="pill ${ST[o.st][1]}">${ST[o.st][0]}</span></div><div class="s">${esc(o.id)} · ${esc(o.at)} · ${o.dm === "pickup" ? "استلام من المحل" : esc(o.gov)} · ${o.items.reduce((a, i) => a + i.qty, 0)} قطعة</div></div><div><div class="amt">${money(o.total)}</div>${payPill(o)}</div></button>`;
+
+function orders() {
+  const groups = { active:["تحتاج متابعة", o => ["new","prep","ship"].includes(o.st)], new:["جديد", o => o.st === "new"], prep:["قيد التجهيز", o => o.st === "prep"], ship:["تم الشحن", o => o.st === "ship"], done:["تم التسليم", o => o.st === "done"], cancel:["ملغي", o => o.st === "cancel"], all:["الكل", () => true] };
+  const q = oq.trim();
+  const list = db.orders.filter(groups[oFilter][1]).filter(o => !q || (o.id + o.name + o.phone + o.gov).includes(q));
+  return `<div class="top"><div><h1>الطلبات</h1><p>الطلبات الجديدة تظهر هنا تلقائيًا.</p></div><button class="btn" data-act="refresh">تحديث</button></div>
+  <div class="bar"><input class="search" id="oq" type="search" placeholder="ابحث برقم الطلب أو الاسم أو الموبايل" value="${esc(oq)}">
+  <div class="seg" role="group" aria-label="حالة الطلب">${Object.entries(groups).map(([k, [l, f]]) => `<button data-of="${k}" aria-pressed="${oFilter === k}">${l} <b>${db.orders.filter(f).length}</b></button>`).join("")}</div></div>
+  <section class="card" style="padding:0 12px"><div class="list">${list.length ? list.map(orow).join("") : `<div class="empty">${db.orders.length ? "لا توجد طلبات هنا." : "لم تصل طلبات بعد. أول طلب من المتجر هيظهر هنا."}</div>`}</div></section>`;
+}
+
+const stepper = p => `<div class="step ${p.qty <= 0 ? "zero" : p.qty === 1 ? "one" : ""}"><button data-q="${esc(p.code)}" data-d="1" aria-label="زيادة الكمية">+</button><output aria-live="polite">${p.qty}</output><button data-q="${esc(p.code)}" data-d="-1" aria-label="تقليل الكمية" ${p.qty <= 0 ? "disabled" : ""}>−</button></div>`;
+function products() {
+  const fs = { all:["الكل", () => true], low:["قارب على النفاد", p => p.qty === 1], out:["نفدت", p => p.qty <= 0], res:["محجوز", p => p.res], hidden:["مخفي", p => !p.show], nophoto:["بدون صورة", p => !p.photo] };
+  const q = pq.trim();
+  const list = db.products.filter(fs[pFilter][1]).filter(p => !q || (p.code + p.name + p.cat + fitsText(p.fits)).toLowerCase().includes(q.toLowerCase()));
+  return `<div class="top"><div><h1>المنتجات والمخزون</h1><p>لما قطعة تتباع من المحل، اضغط − بجانبها.</p></div><button class="btn pri" data-act="newProduct"><svg><use href="#i-plus"/></svg>إضافة منتج</button></div>
+  <div class="bar"><input class="search" id="pq" type="search" placeholder="ابحث بالاسم أو الكود أو طراز السيارة" value="${esc(pq)}">
+  <div class="seg" role="group" aria-label="تصفية">${Object.entries(fs).map(([k, [l, f]]) => `<button data-pf="${k}" aria-pressed="${pFilter === k}">${l} <b>${db.products.filter(f).length}</b></button>`).join("")}</div></div>
+  <section class="card">${list.length ? list.map(p => `<div class="prow"><div class="img">${pic(p)}</div><div><div class="t" data-edit="${esc(p.code)}">${esc(p.name)}</div><div class="s">${esc(p.code)} · ${esc(p.cat)} · ${esc(fitsText(p.fits))}</div><div class="tags">${p.qty <= 0 ? '<span class="tg bad">نفدت الكمية</span>' : p.qty === 1 ? '<span class="tg warn">آخر قطعة</span>' : ""}${p.res ? '<span class="tg res">محجوز</span>' : ""}${!p.show ? '<span class="tg">مخفي من المتجر</span>' : ""}${!p.photo ? '<span class="tg">بدون صورة</span>' : ""}${p.old ? `<span class="tg">خصم من ${money(p.old)}</span>` : ""}</div></div>
+    <div class="price">${money(p.price)}</div><div class="ctl">${stepper(p)}<label class="sw" title="يظهر في المتجر"><input type="checkbox" data-show="${esc(p.code)}" ${p.show ? "checked" : ""} aria-label="يظهر في المتجر"></label><button class="btn sm ghost" data-edit="${esc(p.code)}">تعديل</button></div></div>`).join("") : `<div class="empty">${db.products.length ? "لا توجد منتجات بهذا البحث." : 'لا توجد منتجات بعد.<br><br><button class="btn pri" data-act="newProduct">إضافة أول منتج</button>'}</div>`}</section>`;
+}
+
+function settings() {
+  const s = db.settings;
+  return `<div class="top"><div><h1>الإعدادات</h1><p>الشحن وطرق الدفع وبيانات التواصل كما تظهر للعملاء.</p></div></div>
+  <form class="f" id="setForm" novalidate>
+  <section class="card panel" style="margin-bottom:16px"><h2>أسعار الشحن</h2>
+    ${s.zones.map((z, i) => `<div class="zone"><div><b>${esc(z.z)}</b><small>${esc(z.g.join("، "))}</small></div><div><label for="zf${i}" style="margin:0 0 2px">السعر (جنيه)</label><input id="zf${i}" type="number" min="0" inputmode="numeric" value="${+z.fee}"></div><div><label for="ze${i}" style="margin:0 0 2px">مدة التوصيل</label><input id="ze${i}" value="${esc(z.eta)}"></div></div>`).join("")}
+  </section>
+  <section class="card panel" style="margin-bottom:16px"><h2>طرق الدفع والاستلام</h2>
+    <div class="kv"><span>الدفع أونلاين (نرسل للعميل رابط دفع)</span><label class="sw"><input type="checkbox" id="sOnline" ${s.online_enabled ? "checked" : ""}></label></div>
+    <div class="kv"><span>الدفع عند الاستلام</span><label class="sw"><input type="checkbox" id="sCod" ${s.cod_enabled ? "checked" : ""}></label></div>
+    <div class="kv"><span>الاستلام من المحل</span><label class="sw"><input type="checkbox" id="sPickup" ${s.pickup_enabled ? "checked" : ""}></label></div>
+    <label for="sCodFee">رسوم الدفع عند الاستلام (جنيه، اكتب 0 لإلغائها)</label><input id="sCodFee" type="number" min="0" inputmode="numeric" value="${+s.cod_fee}">
+    <p class="note" style="margin-top:8px">شغّلي الدفع أونلاين بعد تفعيل حساب Paymob، عشان تقدري تبعتي للعميل رابط دفع.</p>
+  </section>
+  <section class="card panel" style="margin-bottom:16px"><h2>بيانات المحل</h2>
+    <label for="sWa">رقم واتساب الطلبات</label><input id="sWa" dir="ltr" inputmode="numeric" value="${esc("0" + String(s.whatsapp).replace(/^20/, ""))}"><span class="err" id="eWa" hidden>اكتب رقم موبايل مصري من 11 رقمًا يبدأ بـ 01.</span>
+    <label for="sAddr">العنوان</label><input id="sAddr" value="${esc(s.address)}">
+    <label for="sMap">رابط الموقع على خرائط جوجل</label><input id="sMap" dir="ltr" value="${esc(s.map_url)}">
+    <label for="sHours">مواعيد العمل</label><input id="sHours" placeholder="مثال: يوميًا من 12 ظهرًا حتى 11 مساءً، الجمعة إجازة" value="${esc(s.hours)}">
+  </section>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn dark" id="setSave">حفظ الإعدادات</button><button type="button" class="btn" data-act="logout">تسجيل الخروج</button></div>
+  </form>`;
+}
+
+function render() {
+  if (!db.settings) return;
+  nav();
+  $("#main").innerHTML = view === "home" ? home() : view === "orders" ? orders() : view === "products" ? products() : settings();
+  const bind = (id, fn) => { const el = $("#" + id); if (el) el.oninput = e => { fn(e.target.value); const pos = e.target.selectionStart; render(); const n = $("#" + id); n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} }; };
+  bind("oq", v => oq = v); bind("pq", v => pq = v);
+  const sf = $("#setForm");
+  if (sf) sf.onsubmit = async e => {
+    e.preventDefault();
+    const raw = $("#sWa").value.replace(/\D/g, "");
+    const okWa = /^01[0125][0-9]{8}$/.test(raw); $("#eWa").hidden = okWa; $("#sWa").setAttribute("aria-invalid", !okWa);
+    if (!okWa) return $("#sWa").focus();
+    const online = $("#sOnline").checked, cod = $("#sCod").checked;
+    if (!online && !cod) return toast("لازم تكون طريقة دفع واحدة على الأقل مفعّلة.");
+    const zones = db.settings.zones.map((z, i) => ({ ...z, fee: Math.max(0, +$("#zf" + i).value || 0), eta: $("#ze" + i).value.trim() }));
+    const patch = { zones, online_enabled: online, cod_enabled: cod, pickup_enabled: $("#sPickup").checked, cod_fee: Math.max(0, +$("#sCodFee").value || 0),
+      whatsapp: "2" + raw, whatsapp_display: raw.replace(/^(\d{4})(\d{3})(\d{4})$/, "$1 $2 $3"), address: $("#sAddr").value.trim(), map_url: $("#sMap").value.trim(), hours: $("#sHours").value.trim(), updated_at: new Date().toISOString() };
+    $("#setSave").disabled = true;
+    const { error } = await sb.from("settings").update(patch).eq("id", 1);
+    $("#setSave").disabled = false;
+    if (error) return fail(error);
+    Object.assign(db.settings, patch); render(); toast("تم حفظ الإعدادات، وظهرت على المتجر.");
+  };
+}
+
+// ---------- sheets ----------
+const openSheet = (t, body, foot) => { $("#sheetT").textContent = t; $("#sheetB").innerHTML = body; $("#sheetF").innerHTML = foot; document.body.classList.add("open"); $("#closeSheet").focus(); };
+const closeSheet = () => { document.body.classList.remove("open"); delArm = null; };
+$("#closeSheet").onclick = $("#scrim").onclick = closeSheet;
+
+function orderSheet(id) {
+  const o = db.orders.find(x => x.id === id); if (!o) return;
+  const flow = o.dm === "pickup" ? ["new","prep","done"] : FLOW, idx = flow.indexOf(o.st);
+  const labels = o.dm === "pickup" ? ["جديد","قيد التجهيز","تم الاستلام"] : ["جديد","قيد التجهيز","تم الشحن","تم التسليم"];
+  const addr = o.dm === "pickup" ? "استلام من المحل" : `${o.gov}، ${o.city}، ${o.addr || "—"}`;
+  const body = `${o.st === "cancel" ? '<div class="blk" style="background:#F1F0EC">هذا الطلب ملغي، ورجعت كمياته للمخزون.</div>' : `<div class="timeline">${labels.map((l, i) => `<div class="${i <= idx ? "on" : ""}">${l}</div>`).join("")}</div>`}
+  <div class="blk"><h3>العميل</h3><b>${esc(o.name)}</b><div dir="ltr" style="text-align:end">${esc(o.phone)}</div><div style="color:var(--muted)">${esc(addr)}</div>${o.note ? `<div style="margin-top:6px"><b>ملاحظات:</b> ${esc(o.note)}</div>` : ""}
+    <div class="contact"><a class="btn sm" href="tel:${esc(o.phone)}"><svg><use href="#i-phone"/></svg>اتصال</a><a class="btn sm" href="${wa(o.phone, `أهلًا ${o.name}، معك متجر شيتو بخصوص طلبك ${o.id}.`)}"><svg><use href="#i-wa"/></svg>واتساب</a>${o.dm === "ship" ? `<button class="btn sm" data-copy="${esc(o.name + " - " + o.phone + " - " + addr)}"><svg><use href="#i-copy"/></svg>نسخ بيانات الشحن</button>` : ""}</div></div>
+  <div class="blk"><h3>المنتجات</h3>${o.items.map(i => `<div class="kv"><span style="color:var(--ink)">${esc(i.name)} × ${i.qty}<br><small style="color:var(--muted)">${esc(i.code)}</small></span><b>${money(i.price * i.qty)}</b></div>`).join("")}</div>
+  <div class="blk"><h3>الحساب</h3><div class="kv"><span>المنتجات</span><b>${money(o.sub)}</b></div><div class="kv"><span>الشحن</span><b>${o.dm === "pickup" ? "استلام من المحل" : money(o.ship)}</b></div>${o.cod ? `<div class="kv"><span>رسوم الدفع عند الاستلام</span><b>${money(o.cod)}</b></div>` : ""}<div class="kv" style="border-top:1px dashed var(--line);margin-top:4px;padding-top:6px"><span style="color:var(--ink);font-weight:700">الإجمالي</span><b>${money(o.total)}</b></div><div style="margin-top:6px">${payPill(o)}</div>
+    ${!o.paid && o.st !== "cancel" ? `<button class="btn sm" style="margin-top:10px" data-paid="${esc(o.id)}">${o.pm === "online" ? "تم الدفع أونلاين" : "تم تحصيل المبلغ"}</button>` : ""}
+    ${o.pm === "online" && !o.paid && o.st !== "cancel" ? `<a class="btn sm" style="margin-top:10px" href="${wa(o.phone, `أهلًا ${o.name}، شكرًا لطلبك ${o.id} من شيتو. الإجمالي ${o.total} جنيه. رابط الدفع الآمن: `)}">إرسال رابط الدفع عبر واتساب</a>` : ""}</div>
+  <p class="note">${esc(o.id)} · ${esc(o.at)}</p>`;
+  const nx = (o.dm === "pickup" ? NEXT_PICKUP : NEXT)[o.st];
+  const foot = o.st === "cancel" ? `<button class="btn" data-restore="${esc(o.id)}">استرجاع الطلب</button><button class="btn" data-close="1">إغلاق</button>` : o.st === "done" ? `<button class="btn" data-close="1">إغلاق</button>` : `${nx ? `<button class="btn pri" data-adv="${esc(o.id)}">${nx}</button>` : ""}${o.st !== "ship" ? `<button class="btn danger" data-cancel="${esc(o.id)}">إلغاء الطلب</button>` : ""}`;
+  openSheet(`طلب ${o.id}`, body, foot);
+}
+
+async function setStatus(o, st, msg) {
+  const prev = o.st;
+  const { error } = await sb.rpc("set_order_status", { p_id: o.id, p_status: st });
+  if (error) return fail(error);
+  await Promise.all([loadOrders(), loadProducts()]);
+  render(); orderSheet(o.id);
+  toast(msg, async () => { const { error } = await sb.rpc("set_order_status", { p_id: o.id, p_status: prev }); if (error) return fail(error); await Promise.all([loadOrders(), loadProducts()]); if (document.body.classList.contains("open")) orderSheet(o.id); });
+}
+
+function nextCode() {
+  const n = db.products.map(p => +(p.code.match(/^SH-(\d+)$/) || [0, 0])[1]).reduce((a, b) => Math.max(a, b), 0);
+  return "SH-" + String(n + 1).padStart(3, "0");
+}
+async function shrink(file) {
+  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(file); });
+  const max = 1400, k = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return new Promise(ok => c.toBlob(ok, "image/jpeg", 0.85));
+}
+
+function productSheet(code) {
+  const p = code ? P(code) : { code: nextCode(), name:"", cat:CATS[0], fits:null, price:"", old:null, qty:1, res:false, show:true, desc:"", photo:null };
+  const isNew = !code, f = p.fits || {};
+  const makes = { ...MAKES }; if (f.make && !makes[f.make]) makes[f.make] = [f.model];
+  if (f.make && !makes[f.make].includes(f.model)) makes[f.make] = [...makes[f.make], f.model];
+  const years = []; for (let y = new Date().getFullYear() + 1; y >= 2000; y--) years.push(y);
+  const body = `<form class="f" id="pForm" novalidate>
+    <div class="drop" id="dropZone" role="button" tabindex="0"><div class="img" id="pImg">${pic(p)}</div><div><b>${p.photo ? "تغيير الصورة" : "إضافة صورة المنتج"}</b><br><small>اضغط لاختيار صورة من الموبايل. يُفضّل خلفية سادة وإضاءة نهار.</small></div><input type="file" id="pFile" accept="image/*" hidden></div>
+    <label for="fName">اسم المنتج</label><input id="fName" value="${esc(p.name)}" required><span class="err" id="eName" hidden>اكتب اسم المنتج.</span>
+    <div class="g2"><div><label for="fCat">القسم</label><select id="fCat">${CATS.map(c => `<option ${c === p.cat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></div><div><label for="fCode">الكود</label><input id="fCode" value="${esc(p.code)}" dir="ltr" readonly></div></div>
+    <div class="g3"><div><label for="fPrice">السعر</label><input id="fPrice" type="number" min="0" inputmode="numeric" value="${p.price}"></div><div><label for="fOld">قبل الخصم</label><input id="fOld" type="number" min="0" inputmode="numeric" value="${p.old || ""}" placeholder="اختياري"></div><div><label for="fQty">الكمية</label><input id="fQty" type="number" min="0" inputmode="numeric" value="${p.qty}"></div></div>
+    <span class="err" id="ePrice" hidden>اكتب سعرًا صحيحًا. وسعر قبل الخصم لازم يكون أعلى من السعر.</span>
+    <label>يناسب</label>
+    <div style="display:flex;gap:16px;flex-wrap:wrap"><label class="rad"><input type="radio" name="fit" value="all" ${!p.fits ? "checked" : ""}> جميع السيارات</label><label class="rad"><input type="radio" name="fit" value="car" ${p.fits ? "checked" : ""}> طراز محدد</label></div>
+    <div id="fitBox" ${p.fits ? "" : "hidden"}><div class="g2"><div><label for="fMake">الشركة</label><select id="fMake">${Object.keys(makes).map(m => `<option ${m === f.make ? "selected" : ""}>${esc(m)}</option>`).join("")}</select></div><div><label for="fModel">الطراز</label><select id="fModel"></select></div></div>
+      <div class="g2"><div><label for="fY1">من سنة</label><select id="fY1">${years.map(y => `<option ${y === (f.y1 || 2019) ? "selected" : ""}>${y}</option>`).join("")}</select></div><div><label for="fY2">إلى سنة</label><select id="fY2">${years.map(y => `<option ${y === (f.y2 || 2024) ? "selected" : ""}>${y}</option>`).join("")}</select></div></div></div>
+    <label for="fDesc">الوصف</label><textarea id="fDesc" placeholder="الخامة، المقاس، الضمان...">${esc(p.desc)}</textarea>
+    <div class="blk" style="margin-top:14px"><div class="kv"><span>يظهر في المتجر</span><label class="sw"><input type="checkbox" id="fShow" ${p.show ? "checked" : ""}></label></div><div class="kv"><span>محجوز لعميل</span><label class="sw"><input type="checkbox" id="fRes" ${p.res ? "checked" : ""}></label></div></div>
+  </form>`;
+  openSheet(isNew ? "منتج جديد" : "تعديل المنتج", body, `<button class="btn dark" id="pSave">${isNew ? "إضافة المنتج" : "حفظ التعديلات"}</button>${isNew ? "" : `<button class="btn danger" data-del="${esc(p.code)}">حذف</button>`}`);
+  const fillModels = () => { $("#fModel").innerHTML = makes[$("#fMake").value].map(m => `<option ${m === f.model ? "selected" : ""}>${esc(m)}</option>`).join(""); };
+  fillModels(); $("#fMake").onchange = fillModels;
+  $$("input[name=fit]").forEach(r => r.onchange = () => { $("#fitBox").hidden = $("input[name=fit]:checked").value === "all"; });
+  let file = null;
+  $("#dropZone").onclick = () => $("#pFile").click();
+  $("#dropZone").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#pFile").click(); } };
+  $("#pFile").onchange = e => { file = e.target.files[0] || null; if (file) $("#pImg").innerHTML = `<img src="${URL.createObjectURL(file)}" alt="">`; };
+  $("#pSave").onclick = async () => {
+    const name = $("#fName").value.trim(), price = +$("#fPrice").value, old = +$("#fOld").value || null, qty = Math.max(0, Math.round(+$("#fQty").value || 0));
+    $("#eName").hidden = !!name; const priceOk = price > 0 && (!old || old > price); $("#ePrice").hidden = priceOk;
+    $("#fName").setAttribute("aria-invalid", !name); $("#fPrice").setAttribute("aria-invalid", !priceOk);
+    if (!name) return $("#fName").focus(); if (!priceOk) return $("#fPrice").focus();
+    const car = $("input[name=fit]:checked").value === "car";
+    let y1 = +$("#fY1").value, y2 = +$("#fY2").value; if (y1 > y2) [y1, y2] = [y2, y1];
+    const btn = $("#pSave"); btn.disabled = true; btn.textContent = "جارٍ الحفظ...";
+    let photo = p.photo;
+    try {
+      if (file) {
+        const blob = await shrink(file), path = `${p.code}-${Date.now()}.jpg`;
+        const up = await sb.storage.from("products").upload(path, blob, { contentType: "image/jpeg", upsert: true });
+        if (up.error) throw up.error;
+        photo = sb.storage.from("products").getPublicUrl(path).data.publicUrl;
+      }
+      const np = { ...p, name, cat: $("#fCat").value, price, old, qty, desc: $("#fDesc").value.trim(), show: $("#fShow").checked, res: $("#fRes").checked, fits: car ? { make: $("#fMake").value, model: $("#fModel").value, y1, y2 } : null, photo };
+      const row = unmapP(np);
+      const { error } = isNew ? await sb.from("products").insert(row) : await sb.from("products").update(row).eq("code", p.code);
+      if (error) throw error;
+      await loadProducts(); closeSheet(); render(); toast(isNew ? "تمت إضافة المنتج وظهر على المتجر." : "تم حفظ التعديلات.");
+    } catch (e) { btn.disabled = false; btn.textContent = isNew ? "إضافة المنتج" : "حفظ التعديلات"; fail(e, "لم يتم الحفظ. تأكد من الإنترنت وحاول مرة أخرى."); }
+  };
+}
+
+// ---------- events ----------
+document.addEventListener("click", async e => {
+  const t = e.target.closest("[data-view],[data-of],[data-pf],[data-order],[data-edit],[data-act],[data-q],[data-adv],[data-cancel],[data-restore],[data-paid],[data-del],[data-copy],[data-close]");
+  if (!t || !db.settings && !t.dataset.act) return;
+  const d = t.dataset;
+  if (d.view) { view = d.view; if (d.of) oFilter = d.of; if (d.pf) pFilter = d.pf; render(); $("#main").focus(); scrollTo(0, 0); return; }
+  if (d.of) { oFilter = d.of; render(); return; }
+  if (d.pf) { pFilter = d.pf; render(); return; }
+  if (d.order) { orderSheet(d.order); return; }
+  if (d.edit) { productSheet(d.edit); return; }
+  if (d.act === "newProduct") { productSheet(null); return; }
+  if (d.act === "refresh") { await Promise.all([loadOrders(), loadProducts()]); render(); toast("تم التحديث."); return; }
+  if (d.act === "logout") { await sb.auth.signOut(); location.reload(); return; }
+  if (d.q) {
+    const p = P(d.q), before = p.qty, after = Math.max(0, p.qty + +d.d);
+    p.qty = after; render();
+    const { error } = await sb.from("products").update({ qty: after, updated_at: new Date().toISOString() }).eq("code", p.code);
+    if (error) { p.qty = before; render(); return fail(error); }
+    toast(`${p.name}: الكمية ${after}${after === 0 ? " · ظهر في المتجر «نفدت الكمية»" : ""}`, async () => { const { error } = await sb.from("products").update({ qty: before }).eq("code", p.code); if (error) return fail(error); p.qty = before; });
+    return;
+  }
+  if (d.adv) { const o = db.orders.find(x => x.id === d.adv), flow = o.dm === "pickup" ? ["new","prep","done"] : FLOW, nx = flow[flow.indexOf(o.st) + 1]; t.disabled = true; await setStatus(o, nx, `الطلب ${o.id}: ${ST[nx][0]}`); return; }
+  if (d.cancel) { const o = db.orders.find(x => x.id === d.cancel); t.disabled = true; await setStatus(o, "cancel", `تم إلغاء الطلب ${o.id} ورجعت كمياته للمخزون.`); return; }
+  if (d.restore) { const o = db.orders.find(x => x.id === d.restore); t.disabled = true; await setStatus(o, "new", `تم استرجاع الطلب ${o.id}.`); return; }
+  if (d.paid) { const o = db.orders.find(x => x.id === d.paid); const { error } = await sb.from("orders").update({ paid: true }).eq("id", o.id); if (error) return fail(error); o.paid = true; render(); orderSheet(o.id); toast("تم تسجيل الدفع."); return; }
+  if (d.del) {
+    if (delArm !== d.del) { delArm = d.del; t.textContent = "اضغط مرة أخرى للتأكيد"; return; }
+    const p = P(d.del); const { error } = await sb.from("products").delete().eq("code", p.code);
+    if (error) return fail(error, "تعذّر الحذف. لو المنتج له طلبات قديمة، الأفضل إخفاؤه من المتجر بدل حذفه.");
+    await loadProducts(); closeSheet(); render(); toast(`تم حذف ${p.name}.`); return;
+  }
+  if (d.copy) { navigator.clipboard?.writeText(d.copy).then(() => toast("تم نسخ بيانات الشحن."), () => toast("لم يتم النسخ، انسخها يدويًا.")); return; }
+  if (d.close) { closeSheet(); return; }
+});
+document.addEventListener("change", async e => {
+  const c = e.target.dataset?.show; if (!c) return;
+  const p = P(c), v = e.target.checked;
+  const { error } = await sb.from("products").update({ visible: v }).eq("code", c);
+  if (error) { e.target.checked = !v; return fail(error); }
+  p.show = v; render();
+  toast(v ? "المنتج ظاهر في المتجر." : "المنتج مخفي من المتجر.", async () => { const { error } = await sb.from("products").update({ visible: !v }).eq("code", c); if (error) return fail(error); p.show = !v; });
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+addEventListener("resize", () => { if (db.settings) nav(); });
+document.addEventListener("visibilitychange", async () => { if (!document.hidden && db.settings) { await loadOrders(); if (!document.body.classList.contains("open")) render(); else nav(); } });
+
+// ---------- login ----------
+function showLogin(msg) {
+  $("#login").hidden = false; $(".app").hidden = true; $("#btmnav").hidden = true;
+  $("#lErr").textContent = msg || ""; $("#lErr").hidden = !msg;
+}
+$("#loginForm").onsubmit = async e => {
+  e.preventDefault();
+  const btn = $("#lBtn"); btn.disabled = true; btn.textContent = "جارٍ الدخول...";
+  const { error } = await sb.auth.signInWithPassword({ email: $("#lEmail").value.trim(), password: $("#lPass").value });
+  btn.disabled = false; btn.textContent = "دخول";
+  if (error) return showLogin("الإيميل أو كلمة المرور غير صحيحة.");
+  start();
+};
+async function start() {
+  if (!sb) return showLogin("لوحة التحكم غير مربوطة بقاعدة البيانات بعد. أضيفي بيانات Supabase في ملف assets/config.js.");
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return showLogin();
+  const { data: adm, error: ae } = await sb.from("admins").select("email");
+  if (ae || !adm || !adm.length) { await sb.auth.signOut(); return showLogin("هذا الحساب ليس له صلاحية على لوحة التحكم. تأكدي أن الإيميل مضاف في جدول admins."); }
+  $("#login").hidden = true; $(".app").hidden = false; $("#btmnav").hidden = false;
+  $("#main").innerHTML = '<div class="empty">جارٍ التحميل...</div>';
+  try { await loadAll(); } catch (err) { console.error(err); $("#main").innerHTML = '<div class="empty">تعذّر تحميل البيانات. حدّثي الصفحة.</div>'; return; }
+  render();
+  sb.channel("orders-live").on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, async payload => {
+    await Promise.all([loadOrders(), loadProducts()]);
+    if (!document.body.classList.contains("open")) render(); else nav();
+    toast(`طلب جديد من ${payload.new.customer_name} · ${money(payload.new.total)}`);
+    try { if (Notification.permission === "granted") new Notification("طلب جديد في شيتو", { body: `${payload.new.customer_name} · ${payload.new.total} جنيه` }); } catch (x) {}
+  }).subscribe();
+  try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (x) {}
+}
+start();
+}
+</script>
+</body>
+</html>
