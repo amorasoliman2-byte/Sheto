@@ -144,6 +144,11 @@ form.f textarea{min-height:90px;resize:vertical}
 .gal .th .x{position:absolute;top:3px;inset-inline-end:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:15px;line-height:24px;padding:0;cursor:pointer}
 .gal .th .cvb{position:absolute;bottom:0;inset-inline:0;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:3px 0;cursor:pointer}
 .gal .th.cv .cvb{background:var(--ink,#111)}
+.clr{display:flex;flex-wrap:wrap;gap:8px}
+.clr button{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px 6px 10px;font:inherit;font-size:14px;cursor:pointer}
+.clr button i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.15);flex:none}
+.clr button.on{border-color:var(--ink,#111);background:var(--bg);font-weight:600}
+.clr button.on::after{content:"✓"}
 .gal .add{width:76px;height:76px;border-radius:10px;border:1.5px dashed var(--line);display:grid;place-items:center;font-size:26px;color:var(--muted);cursor:pointer;background:none}
 .err{color:var(--bad);font-size:13px}
 .rad{display:inline-flex!important;align-items:center;gap:8px;margin:0!important;color:var(--ink)!important;font-size:15px!important;min-height:40px;cursor:pointer}
@@ -388,10 +393,12 @@ const dayStart = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x;
 const daysAgo = iso => Math.round((dayStart(new Date()) - dayStart(new Date(iso))) / 864e5);
 const when = iso => { const d = new Date(iso), n = daysAgo(iso), t = d.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" }); return n === 0 ? `اليوم ${t}` : n === 1 ? `أمس ${t}` : d.toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); };
 
-const mapP0 = r => ({ code: r.code, name: r.name, cat: r.category, price: +r.price, old: r.old_price ? +r.old_price : null, qty: r.qty, res: r.reserved, show: r.visible, desc: r.description || "", photos: (r.photos && r.photos.length) ? r.photos : (r.photo_url ? [r.photo_url] : []),
+const mapP0 = r => ({ code: r.code, name: r.name, cat: r.category, price: +r.price, old: r.old_price ? +r.old_price : null, qty: r.qty, res: r.reserved, show: r.visible, desc: r.description || "", photos: (r.photos && r.photos.length) ? r.photos : (r.photo_url ? [r.photo_url] : []), colors: r.colors || [],
   fits: r.make ? { make: r.make, model: r.model, y1: r.year_from, y2: r.year_to } : null });
+const COLORS = { "أسود":"#111111", "أبيض":"#FFFFFF", "رمادي":"#8A8D91", "فضي":"#C9CCD1", "أحمر":"#D7263D", "نبيتي":"#7A1F2B", "بينك":"#F28DB2", "بنفسجي":"#7B4FB8", "أزرق":"#1E5BD8", "كحلي":"#1B2A4A", "سماوي":"#5EC4E8", "أخضر":"#2E9E5B", "زيتي":"#6B7A3A", "أصفر":"#F4C430", "برتقالي":"#F26A21", "بيج":"#D9C7A7", "بني":"#7A4E2D", "ذهبي":"#C9A227" };
+const swatch = c => COLORS[c] || "#ddd";
 const mapP = r => { const p = mapP0(r); p.photo = p.photos[0] || null; return p; };
-const unmapP = p => ({ code: p.code, name: p.name, category: p.cat, price: p.price, old_price: p.old || null, qty: p.qty, reserved: p.res, visible: p.show, description: p.desc, photo_url: (p.photos && p.photos[0]) || null, photos: p.photos || [],
+const unmapP = p => ({ code: p.code, name: p.name, category: p.cat, price: p.price, old_price: p.old || null, qty: p.qty, reserved: p.res, visible: p.show, description: p.desc, photo_url: (p.photos && p.photos[0]) || null, photos: p.photos || [], colors: p.colors || [],
   make: p.fits ? p.fits.make : null, model: p.fits ? p.fits.model : null, year_from: p.fits ? p.fits.y1 : null, year_to: p.fits ? p.fits.y2 : null, updated_at: new Date().toISOString() });
 const mapO = r => ({ id: r.id, created: r.created_at, at: when(r.created_at), ago: daysAgo(r.created_at), name: r.customer_name, phone: r.phone, gov: r.governorate || "", city: r.city || "", addr: r.address || "", note: r.note || "",
   dm: r.delivery, pm: r.payment, paid: r.paid, st: r.status, items: r.items || [], sub: +r.subtotal, ship: +r.shipping, cod: +r.cod_fee, total: +r.total });
@@ -472,11 +479,11 @@ function products() {
   const fs = { all:["الكل", () => true], low:["قارب على النفاد", p => p.qty === 1], out:["نفدت", p => p.qty <= 0], res:["محجوز", p => p.res], hidden:["مخفي", p => !p.show], nophoto:["بدون صورة", p => !p.photo] };
   const q = pq.trim();
   const list = db.products.filter(fs[pFilter][1]).filter(p => !q || (p.code + p.name + p.cat + fitsText(p.fits)).toLowerCase().includes(q.toLowerCase()));
-  return `<div class="top"><div><h1>المنتجات والمخزون</h1><p>لما قطعة تتباع من المحل، اضغط − بجانبها.</p></div><button class="btn pri" data-act="newProduct"><svg><use href="#i-plus"/></svg>إضافة منتج</button></div>
+  return `<div class="top"><div><h1>المنتجات والمخزون</h1><p>لما قطعة تتباع من المحل، اضغط «اتباع في المحل» بجانبها، والكمية تقل على الموقع فورًا.</p></div><button class="btn pri" data-act="newProduct"><svg><use href="#i-plus"/></svg>إضافة منتج</button></div>
   <div class="bar"><input class="search" id="pq" type="search" placeholder="ابحث بالاسم أو الكود أو طراز السيارة" value="${esc(pq)}">
   <div class="seg" role="group" aria-label="تصفية">${Object.entries(fs).map(([k, [l, f]]) => `<button data-pf="${k}" aria-pressed="${pFilter === k}">${l} <b>${db.products.filter(f).length}</b></button>`).join("")}</div></div>
-  <section class="card">${list.length ? list.map(p => `<div class="prow"><div class="img">${pic(p)}</div><div><div class="t" data-edit="${esc(p.code)}">${esc(p.name)}</div><div class="s">${esc(p.code)} · ${esc(p.cat)} · ${esc(fitsText(p.fits))}</div><div class="tags">${p.qty <= 0 ? '<span class="tg bad">نفدت الكمية</span>' : p.qty === 1 ? '<span class="tg warn">آخر قطعة</span>' : ""}${p.res ? '<span class="tg res">محجوز</span>' : ""}${!p.show ? '<span class="tg">مخفي من المتجر</span>' : ""}${!p.photo ? '<span class="tg">بدون صورة</span>' : ""}${p.old ? `<span class="tg">خصم من ${money(p.old)}</span>` : ""}</div></div>
-    <div class="price">${money(p.price)}</div><div class="ctl">${stepper(p)}<label class="sw" title="يظهر في المتجر"><input type="checkbox" data-show="${esc(p.code)}" ${p.show ? "checked" : ""} aria-label="يظهر في المتجر"></label><button class="btn sm ghost" data-edit="${esc(p.code)}">تعديل</button></div></div>`).join("") : `<div class="empty">${db.products.length ? "لا توجد منتجات بهذا البحث." : 'لا توجد منتجات بعد.<br><br><button class="btn pri" data-act="newProduct">إضافة أول منتج</button>'}</div>`}</section>`;
+  <section class="card">${list.length ? list.map(p => `<div class="prow"><div class="img">${pic(p)}</div><div><div class="t" data-edit="${esc(p.code)}">${esc(p.name)}</div><div class="s">${esc(p.code)} · ${esc(p.cat)} · ${esc(fitsText(p.fits))}</div><div class="tags">${p.qty <= 0 ? '<span class="tg bad">نفدت الكمية</span>' : p.qty === 1 ? '<span class="tg warn">آخر قطعة</span>' : ""}${p.res ? '<span class="tg res">محجوز</span>' : ""}${!p.show ? '<span class="tg">مخفي من المتجر</span>' : ""}${!p.photo ? '<span class="tg">بدون صورة</span>' : ""}${p.old ? `<span class="tg">خصم من ${money(p.old)}</span>` : ""}${(p.colors || []).map(c => `<span class="tg" style="display:inline-flex;align-items:center;gap:4px"><i style="width:10px;height:10px;border-radius:50%;background:${swatch(c)};border:1px solid rgba(0,0,0,.2)"></i>${esc(c)}</span>`).join("")}</div></div>
+    <div class="price">${money(p.price)}</div><div class="ctl">${stepper(p)}<button class="btn sm" data-q="${esc(p.code)}" data-d="-1" data-sold="1" ${p.qty <= 0 ? "disabled" : ""}>اتباع في المحل</button><label class="sw" title="يظهر في المتجر"><input type="checkbox" data-show="${esc(p.code)}" ${p.show ? "checked" : ""} aria-label="يظهر في المتجر"></label><button class="btn sm ghost" data-edit="${esc(p.code)}">تعديل</button></div></div>`).join("") : `<div class="empty">${db.products.length ? "لا توجد منتجات بهذا البحث." : 'لا توجد منتجات بعد.<br><br><button class="btn pri" data-act="newProduct">إضافة أول منتج</button>'}</div>`}</section>`;
 }
 
 function settings() {
@@ -541,7 +548,7 @@ function orderSheet(id) {
   const body = `${o.st === "cancel" ? '<div class="blk" style="background:#F1F0EC">هذا الطلب ملغي، ورجعت كمياته للمخزون.</div>' : `<div class="timeline">${labels.map((l, i) => `<div class="${i <= idx ? "on" : ""}">${l}</div>`).join("")}</div>`}
   <div class="blk"><h3>العميل</h3><b>${esc(o.name)}</b><div dir="ltr" style="text-align:end">${esc(o.phone)}</div><div style="color:var(--muted)">${esc(addr)}</div>${o.note ? `<div style="margin-top:6px"><b>ملاحظات:</b> ${esc(o.note)}</div>` : ""}
     <div class="contact"><a class="btn sm" href="tel:${esc(o.phone)}"><svg><use href="#i-phone"/></svg>اتصال</a><a class="btn sm" href="${wa(o.phone, `أهلًا ${o.name}، معك متجر شيتو بخصوص طلبك ${o.id}.`)}"><svg><use href="#i-wa"/></svg>واتساب</a>${o.dm === "ship" ? `<button class="btn sm" data-copy="${esc(o.name + " - " + o.phone + " - " + addr)}"><svg><use href="#i-copy"/></svg>نسخ بيانات الشحن</button>` : ""}</div></div>
-  <div class="blk"><h3>المنتجات</h3>${o.items.map(i => `<div class="kv"><span style="color:var(--ink)">${esc(i.name)} × ${i.qty}<br><small style="color:var(--muted)">${esc(i.code)}</small></span><b>${money(i.price * i.qty)}</b></div>`).join("")}</div>
+  <div class="blk"><h3>المنتجات</h3>${o.items.map(i => `<div class="kv"><span style="color:var(--ink)">${esc(i.name)}${i.color ? ` <span class="pill" style="display:inline-flex;align-items:center;gap:4px"><i style="width:10px;height:10px;border-radius:50%;background:${swatch(i.color)};border:1px solid rgba(0,0,0,.2)"></i>${esc(i.color)}</span>` : ""} × ${i.qty}<br><small style="color:var(--muted)">${esc(i.code)}</small></span><b>${money(i.price * i.qty)}</b></div>`).join("")}</div>
   <div class="blk"><h3>الحساب</h3><div class="kv"><span>المنتجات</span><b>${money(o.sub)}</b></div><div class="kv"><span>الشحن</span><b>${o.dm === "pickup" ? "استلام من المحل" : money(o.ship)}</b></div>${o.cod ? `<div class="kv"><span>رسوم الدفع عند الاستلام</span><b>${money(o.cod)}</b></div>` : ""}<div class="kv" style="border-top:1px dashed var(--line);margin-top:4px;padding-top:6px"><span style="color:var(--ink);font-weight:700">الإجمالي</span><b>${money(o.total)}</b></div><div style="margin-top:6px">${payPill(o)}</div>
     ${!o.paid && o.st !== "cancel" ? `<button class="btn sm" style="margin-top:10px" data-paid="${esc(o.id)}">${o.pm === "online" ? "تم الدفع أونلاين" : "تم تحصيل المبلغ"}</button>` : ""}
     ${o.pm === "online" && !o.paid && o.st !== "cancel" ? `<a class="btn sm" style="margin-top:10px" href="${wa(o.phone, `أهلًا ${o.name}، شكرًا لطلبك ${o.id} من شيتو. الإجمالي ${o.total} جنيه. رابط الدفع الآمن: `)}">إرسال رابط الدفع عبر واتساب</a>` : ""}</div>
@@ -573,7 +580,7 @@ async function shrink(file) {
 }
 
 function productSheet(code) {
-  const p = code ? P(code) : { code: nextCode(), name:"", cat:CATS[0], fits:null, price:"", old:null, qty:1, res:false, show:true, desc:"", photo:null, photos:[] };
+  const p = code ? P(code) : { code: nextCode(), name:"", cat:CATS[0], fits:null, price:"", old:null, qty:1, res:false, show:true, desc:"", photo:null, photos:[], colors:[] };
   const isNew = !code, f = p.fits || {};
   const makes = { ...MAKES }; if (f.make && !makes[f.make]) makes[f.make] = [f.model];
   if (f.make && !makes[f.make].includes(f.model)) makes[f.make] = [...makes[f.make], f.model];
@@ -589,6 +596,9 @@ function productSheet(code) {
     <div style="display:flex;gap:16px;flex-wrap:wrap"><label class="rad"><input type="radio" name="fit" value="all" ${!p.fits ? "checked" : ""}> جميع السيارات</label><label class="rad"><input type="radio" name="fit" value="car" ${p.fits ? "checked" : ""}> طراز محدد</label></div>
     <div id="fitBox" ${p.fits ? "" : "hidden"}><div class="g2"><div><label for="fMake">الشركة</label><select id="fMake">${Object.keys(makes).map(m => `<option ${m === f.make ? "selected" : ""}>${esc(m)}</option>`).join("")}</select></div><div><label for="fModel">الطراز</label><select id="fModel"></select></div></div>
       <div class="g2"><div><label for="fY1">من سنة</label><select id="fY1">${years.map(y => `<option ${y === (f.y1 || 2019) ? "selected" : ""}>${y}</option>`).join("")}</select></div><div><label for="fY2">إلى سنة</label><select id="fY2">${years.map(y => `<option ${y === (f.y2 || 2024) ? "selected" : ""}>${y}</option>`).join("")}</select></div></div></div>
+    <label>الألوان المتاحة <small style="font-weight:400;color:var(--muted)">(اختياري · اتركها فارغة لو المنتج بلون واحد)</small></label>
+    <div class="clr" id="clr"></div>
+    <div style="display:flex;gap:8px;margin-top:8px"><input id="fClr" placeholder="لون آخر غير موجود؟ اكتبه هنا" style="flex:1"><button type="button" class="btn sm ghost" id="fClrAdd">إضافة</button></div>
     <label for="fDesc">الوصف</label><textarea id="fDesc" placeholder="الخامة، المقاس، الضمان...">${esc(p.desc)}</textarea>
     <div class="blk" style="margin-top:14px"><div class="kv"><span>يظهر في المتجر</span><label class="sw"><input type="checkbox" id="fShow" ${p.show ? "checked" : ""}></label></div><div class="kv"><span>محجوز لعميل</span><label class="sw"><input type="checkbox" id="fRes" ${p.res ? "checked" : ""}></label></div></div>
   </form>`;
@@ -606,6 +616,14 @@ function productSheet(code) {
     $$("#gal [data-gc]").forEach(b => b.onclick = () => { const i = +b.dataset.gc; if (i) { gal.unshift(gal.splice(i, 1)[0]); drawGal(); } });
   };
   drawGal();
+  let colors = [...(p.colors || [])];
+  const drawClr = () => {
+    const all = [...Object.keys(COLORS), ...colors.filter(c => !COLORS[c])];
+    $("#clr").innerHTML = all.map(c => `<button type="button" class="${colors.includes(c) ? "on" : ""}" data-clr="${esc(c)}" aria-pressed="${colors.includes(c)}"><i style="background:${swatch(c)}"></i>${esc(c)}</button>`).join("");
+    $$("#clr [data-clr]").forEach(b => b.onclick = () => { const c = b.dataset.clr; colors = colors.includes(c) ? colors.filter(x => x !== c) : [...colors, c]; drawClr(); });
+  };
+  drawClr();
+  $("#fClrAdd").onclick = () => { const c = $("#fClr").value.trim().replace(/\|/g, ""); if (c && !colors.includes(c)) colors.push(c); $("#fClr").value = ""; drawClr(); };
   $("#pFile").onchange = e => { [...e.target.files].slice(0, 8 - gal.length).forEach(f => gal.push({ file: f, url: URL.createObjectURL(f) })); e.target.value = ""; drawGal(); };
   $("#pSave").onclick = async () => {
     const name = $("#fName").value.trim(), price = +$("#fPrice").value, old = +$("#fOld").value || null, qty = Math.max(0, Math.round(+$("#fQty").value || 0));
@@ -627,7 +645,7 @@ function productSheet(code) {
         const url = sb.storage.from("products").getPublicUrl(path).data.publicUrl;
         g.url = url; delete g.file; photos.push(url);
       }
-      const np = { ...p, name, cat: $("#fCat").value, price, old, qty, desc: $("#fDesc").value.trim(), show: $("#fShow").checked, res: $("#fRes").checked, fits: car ? { make: $("#fMake").value, model: $("#fModel").value, y1, y2 } : null, photos };
+      const np = { ...p, name, cat: $("#fCat").value, price, old, qty, desc: $("#fDesc").value.trim(), show: $("#fShow").checked, res: $("#fRes").checked, fits: car ? { make: $("#fMake").value, model: $("#fModel").value, y1, y2 } : null, photos, colors };
       const row = unmapP(np);
       const { error } = isNew ? await sb.from("products").insert(row) : await sb.from("products").update(row).eq("code", p.code);
       if (error) throw error;
@@ -654,7 +672,7 @@ document.addEventListener("click", async e => {
     p.qty = after; render();
     const { error } = await sb.from("products").update({ qty: after, updated_at: new Date().toISOString() }).eq("code", p.code);
     if (error) { p.qty = before; render(); return fail(error); }
-    toast(`${p.name}: الكمية ${after}${after === 0 ? " · ظهر في المتجر «نفدت الكمية»" : ""}`, async () => { const { error } = await sb.from("products").update({ qty: before }).eq("code", p.code); if (error) return fail(error); p.qty = before; });
+    toast(`${d.sold ? "سجّلنا بيع قطعة من المحل · " : ""}${p.name}: الكمية ${after}${after === 0 ? " · ظهر في المتجر «نفدت الكمية»" : ""}`, async () => { const { error } = await sb.from("products").update({ qty: before }).eq("code", p.code); if (error) return fail(error); p.qty = before; });
     return;
   }
   if (d.adv) { const o = db.orders.find(x => x.id === d.adv), flow = o.dm === "pickup" ? ["new","prep","done"] : FLOW, nx = flow[flow.indexOf(o.st) + 1]; t.disabled = true; await setStatus(o, nx, `الطلب ${o.id}: ${ST[nx][0]}`); return; }
