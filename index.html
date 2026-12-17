@@ -244,6 +244,13 @@ footer{margin-top:clamp(48px,7vw,80px);background:var(--soft);padding:48px 0 24p
 .modal-open .modal{display:block}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:24px}
 .mgrid .ph{aspect-ratio:1}
+.gslide{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;width:100%;height:100%;scrollbar-width:none}
+.gslide::-webkit-scrollbar{display:none}
+.gslide img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center}
+.gthumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto}
+.gthumbs button{flex:none;width:60px;height:60px;padding:0;border-radius:10px;overflow:hidden;border:2px solid transparent;background:#F1F0EC;cursor:pointer}
+.gthumbs button.on{border-color:var(--ink,#111)}
+.gthumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .mgrid h2{font-size:24px}
 .mgrid .desc{color:var(--muted);margin:10px 0}
 .mrow{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
@@ -800,7 +807,9 @@ $("#orderForm").onsubmit = async e => {
 function openModal(code) {
   const p = PRODUCTS.find(x => x.code === code); if (!p) return;
   const s = st(p), d = pct(p);
-  $("#mbody").innerHTML = `<div class="mgrid"><div class="ph">${pic(p)}</div><div>
+  const ph = p.photos || [];
+  const gal = ph.length > 1 ? `<div><div class="ph"><div class="gslide" id="gslide">${ph.map((u, i) => `<img src="${esc(u)}" alt="${esc(p.name)} - صورة ${i + 1}" ${i ? 'loading="lazy"' : ""}>`).join("")}</div></div><div class="gthumbs">${ph.map((u, i) => `<button type="button" class="${i ? "" : "on"}" data-gi="${i}" aria-label="صورة ${i + 1}"><img src="${esc(u)}" alt=""></button>`).join("")}</div></div>` : `<div class="ph">${pic(p)}</div>`;
+  $("#mbody").innerHTML = `<div class="mgrid">${gal}<div>
     <span class="fit">${esc(p.cat)} · ${esc(p.code)}</span><h2>${esc(p.name)}</h2>
     <div class="price ${d ? "sale" : ""}" style="margin-top:8px"><b style="font-size:24px">${money(p.price)}</b>${d ? `<s>${money(p.old)}</s> <span class="badge b-sale">خصم ${d}%</span>` : ""}</div>
     <p class="desc">${esc(p.desc)}</p>
@@ -809,6 +818,13 @@ function openModal(code) {
     <p style="margin:4px 0 0"><b>الحالة:</b> ${s === "out" ? "نفدت الكمية" : s === "res" ? "محجوز حاليًا" : s === "last" ? "آخر قطعة" : "متوفر"}</p>
     <div class="mrow">${buyable(p) ? `<button class="btn pri" data-add="${esc(p.code)}" data-close="1" ${(cart[p.code] || 0) >= p.qty ? "disabled" : ""}>أضف إلى السلة</button>` : ""}<a class="btn" href="${wa(`السلام عليكم، عندي سؤال عن ${p.name} (${p.code}).`)}">اسأل عنه عبر واتساب</a></div>
   </div></div>`;
+  const gs = $("#gslide");
+  if (gs) {
+    const th = [...$("#mbody").querySelectorAll("[data-gi]")];
+    const mark = i => th.forEach((b, k) => b.classList.toggle("on", k === i));
+    th.forEach(b => b.onclick = () => { const i = +b.dataset.gi; gs.children[i].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }); mark(i); });
+    gs.onscroll = () => mark(Math.round(Math.abs(gs.scrollLeft) / gs.clientWidth));
+  }
   document.body.classList.add("modal-open"); $("#closeModal").focus();
 }
 const closeAll = () => { document.body.classList.remove("modal-open"); setCart(false); };
@@ -862,7 +878,7 @@ if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: re
 // ---------- data from Supabase ----------
 const C = window.SHETO_CONFIG || {};
 const sb = window.supabase && C.supabaseUrl && !C.supabaseUrl.includes("YOUR-") ? window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey) : null;
-const mapP = r => ({ code: r.code, name: r.name, cat: r.category, price: +r.price, old: r.old_price ? +r.old_price : null, qty: r.qty, res: r.reserved, pop: r.popularity, desc: r.description || "", photo: r.photo_url || null,
+const mapP = r => ({ code: r.code, name: r.name, cat: r.category, price: +r.price, old: r.old_price ? +r.old_price : null, qty: r.qty, res: r.reserved, pop: r.popularity, desc: r.description || "", photos: (r.photos && r.photos.length) ? r.photos : (r.photo_url ? [r.photo_url] : []), photo: (r.photos && r.photos[0]) || r.photo_url || null,
   fits: r.make ? { make: r.make, model: r.model, y1: r.year_from, y2: r.year_to } : null });
 async function loadProducts() {
   const { data, error } = await sb.from("products").select("*").eq("visible", true).order("created_at", { ascending: false });
