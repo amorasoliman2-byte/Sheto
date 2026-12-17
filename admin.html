@@ -137,6 +137,14 @@ form.f textarea{min-height:90px;resize:vertical}
 .drop .img{width:80px;height:80px;border-radius:10px;background:var(--bg);overflow:hidden;position:relative;flex:none}
 .drop .img svg,.drop .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .drop small{color:var(--muted)}
+.gal{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.gal .th{width:76px;height:76px;border-radius:10px;overflow:hidden;position:relative;background:var(--bg);border:2px solid transparent}
+.gal .th.cv{border-color:var(--ink,#111)}
+.gal .th img{width:100%;height:100%;object-fit:cover;display:block}
+.gal .th .x{position:absolute;top:3px;inset-inline-end:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:15px;line-height:24px;padding:0;cursor:pointer}
+.gal .th .cvb{position:absolute;bottom:0;inset-inline:0;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:3px 0;cursor:pointer}
+.gal .th.cv .cvb{background:var(--ink,#111)}
+.gal .add{width:76px;height:76px;border-radius:10px;border:1.5px dashed var(--line);display:grid;place-items:center;font-size:26px;color:var(--muted);cursor:pointer;background:none}
 .err{color:var(--bad);font-size:13px}
 .rad{display:inline-flex!important;align-items:center;gap:8px;margin:0!important;color:var(--ink)!important;font-size:15px!important;min-height:40px;cursor:pointer}
 .rad input{width:20px;height:20px;accent-color:var(--ink);margin:0}
@@ -380,9 +388,10 @@ const dayStart = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x;
 const daysAgo = iso => Math.round((dayStart(new Date()) - dayStart(new Date(iso))) / 864e5);
 const when = iso => { const d = new Date(iso), n = daysAgo(iso), t = d.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" }); return n === 0 ? `اليوم ${t}` : n === 1 ? `أمس ${t}` : d.toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); };
 
-const mapP = r => ({ code: r.code, name: r.name, cat: r.category, price: +r.price, old: r.old_price ? +r.old_price : null, qty: r.qty, res: r.reserved, show: r.visible, desc: r.description || "", photo: r.photo_url || null,
+const mapP0 = r => ({ code: r.code, name: r.name, cat: r.category, price: +r.price, old: r.old_price ? +r.old_price : null, qty: r.qty, res: r.reserved, show: r.visible, desc: r.description || "", photos: (r.photos && r.photos.length) ? r.photos : (r.photo_url ? [r.photo_url] : []),
   fits: r.make ? { make: r.make, model: r.model, y1: r.year_from, y2: r.year_to } : null });
-const unmapP = p => ({ code: p.code, name: p.name, category: p.cat, price: p.price, old_price: p.old || null, qty: p.qty, reserved: p.res, visible: p.show, description: p.desc, photo_url: p.photo || null,
+const mapP = r => { const p = mapP0(r); p.photo = p.photos[0] || null; return p; };
+const unmapP = p => ({ code: p.code, name: p.name, category: p.cat, price: p.price, old_price: p.old || null, qty: p.qty, reserved: p.res, visible: p.show, description: p.desc, photo_url: (p.photos && p.photos[0]) || null, photos: p.photos || [],
   make: p.fits ? p.fits.make : null, model: p.fits ? p.fits.model : null, year_from: p.fits ? p.fits.y1 : null, year_to: p.fits ? p.fits.y2 : null, updated_at: new Date().toISOString() });
 const mapO = r => ({ id: r.id, created: r.created_at, at: when(r.created_at), ago: daysAgo(r.created_at), name: r.customer_name, phone: r.phone, gov: r.governorate || "", city: r.city || "", addr: r.address || "", note: r.note || "",
   dm: r.delivery, pm: r.payment, paid: r.paid, st: r.status, items: r.items || [], sub: +r.subtotal, ship: +r.shipping, cod: +r.cod_fee, total: +r.total });
@@ -564,13 +573,14 @@ async function shrink(file) {
 }
 
 function productSheet(code) {
-  const p = code ? P(code) : { code: nextCode(), name:"", cat:CATS[0], fits:null, price:"", old:null, qty:1, res:false, show:true, desc:"", photo:null };
+  const p = code ? P(code) : { code: nextCode(), name:"", cat:CATS[0], fits:null, price:"", old:null, qty:1, res:false, show:true, desc:"", photo:null, photos:[] };
   const isNew = !code, f = p.fits || {};
   const makes = { ...MAKES }; if (f.make && !makes[f.make]) makes[f.make] = [f.model];
   if (f.make && !makes[f.make].includes(f.model)) makes[f.make] = [...makes[f.make], f.model];
   const years = []; for (let y = new Date().getFullYear() + 1; y >= 2000; y--) years.push(y);
   const body = `<form class="f" id="pForm" novalidate>
-    <div class="drop" id="dropZone" role="button" tabindex="0"><div class="img" id="pImg">${pic(p)}</div><div><b>${p.photo ? "تغيير الصورة" : "إضافة صورة المنتج"}</b><br><small>اضغط لاختيار صورة من الموبايل. يُفضّل خلفية سادة وإضاءة نهار.</small></div><input type="file" id="pFile" accept="image/*" hidden></div>
+    <label>صور المنتج <small style="font-weight:400;color:var(--muted)">(أول صورة هي الغلاف · حتى 8 صور)</small></label>
+    <div class="gal" id="gal"></div><input type="file" id="pFile" accept="image/*" multiple hidden>
     <label for="fName">اسم المنتج</label><input id="fName" value="${esc(p.name)}" required><span class="err" id="eName" hidden>اكتب اسم المنتج.</span>
     <div class="g2"><div><label for="fCat">القسم</label><select id="fCat">${CATS.map(c => `<option ${c === p.cat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></div><div><label for="fCode">الكود</label><input id="fCode" value="${esc(p.code)}" dir="ltr" readonly></div></div>
     <div class="g3"><div><label for="fPrice">السعر</label><input id="fPrice" type="number" min="0" inputmode="numeric" value="${p.price}"></div><div><label for="fOld">قبل الخصم</label><input id="fOld" type="number" min="0" inputmode="numeric" value="${p.old || ""}" placeholder="اختياري"></div><div><label for="fQty">الكمية</label><input id="fQty" type="number" min="0" inputmode="numeric" value="${p.qty}"></div></div>
@@ -586,10 +596,17 @@ function productSheet(code) {
   const fillModels = () => { $("#fModel").innerHTML = makes[$("#fMake").value].map(m => `<option ${m === f.model ? "selected" : ""}>${esc(m)}</option>`).join(""); };
   fillModels(); $("#fMake").onchange = fillModels;
   $$("input[name=fit]").forEach(r => r.onchange = () => { $("#fitBox").hidden = $("input[name=fit]:checked").value === "all"; });
-  let file = null;
-  $("#dropZone").onclick = () => $("#pFile").click();
-  $("#dropZone").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#pFile").click(); } };
-  $("#pFile").onchange = e => { file = e.target.files[0] || null; if (file) $("#pImg").innerHTML = `<img src="${URL.createObjectURL(file)}" alt="">`; };
+  // gallery: items are {url} (saved) or {file, url} (new, not uploaded yet)
+  let gal = (p.photos || []).map(u => ({ url: u }));
+  const drawGal = () => {
+    $("#gal").innerHTML = gal.map((g, i) => `<div class="th ${i ? "" : "cv"}"><img src="${esc(g.url)}" alt="صورة ${i + 1}"><button type="button" class="x" data-gx="${i}" aria-label="حذف الصورة">×</button><button type="button" class="cvb" data-gc="${i}">${i ? "اجعلها الغلاف" : "الغلاف"}</button></div>`).join("")
+      + (gal.length < 8 ? `<button type="button" class="add" id="gAdd" aria-label="إضافة صور">+</button>` : "");
+    const ad = $("#gAdd"); if (ad) ad.onclick = () => $("#pFile").click();
+    $$("#gal [data-gx]").forEach(b => b.onclick = () => { gal.splice(+b.dataset.gx, 1); drawGal(); });
+    $$("#gal [data-gc]").forEach(b => b.onclick = () => { const i = +b.dataset.gc; if (i) { gal.unshift(gal.splice(i, 1)[0]); drawGal(); } });
+  };
+  drawGal();
+  $("#pFile").onchange = e => { [...e.target.files].slice(0, 8 - gal.length).forEach(f => gal.push({ file: f, url: URL.createObjectURL(f) })); e.target.value = ""; drawGal(); };
   $("#pSave").onclick = async () => {
     const name = $("#fName").value.trim(), price = +$("#fPrice").value, old = +$("#fOld").value || null, qty = Math.max(0, Math.round(+$("#fQty").value || 0));
     $("#eName").hidden = !!name; const priceOk = price > 0 && (!old || old > price); $("#ePrice").hidden = priceOk;
@@ -598,15 +615,19 @@ function productSheet(code) {
     const car = $("input[name=fit]:checked").value === "car";
     let y1 = +$("#fY1").value, y2 = +$("#fY2").value; if (y1 > y2) [y1, y2] = [y2, y1];
     const btn = $("#pSave"); btn.disabled = true; btn.textContent = "جارٍ الحفظ...";
-    let photo = p.photo;
     try {
-      if (file) {
-        const blob = await shrink(file), path = `${p.code}-${Date.now()}.jpg`;
+      const photos = [];
+      for (let i = 0; i < gal.length; i++) {
+        const g = gal[i];
+        if (!g.file) { photos.push(g.url); continue; }
+        btn.textContent = `جارٍ رفع الصور (${i + 1}/${gal.length})...`;
+        const blob = await shrink(g.file), path = `${p.code}-${Date.now()}-${i}.jpg`;
         const up = await sb.storage.from("products").upload(path, blob, { contentType: "image/jpeg", upsert: true });
         if (up.error) throw up.error;
-        photo = sb.storage.from("products").getPublicUrl(path).data.publicUrl;
+        const url = sb.storage.from("products").getPublicUrl(path).data.publicUrl;
+        g.url = url; delete g.file; photos.push(url);
       }
-      const np = { ...p, name, cat: $("#fCat").value, price, old, qty, desc: $("#fDesc").value.trim(), show: $("#fShow").checked, res: $("#fRes").checked, fits: car ? { make: $("#fMake").value, model: $("#fModel").value, y1, y2 } : null, photo };
+      const np = { ...p, name, cat: $("#fCat").value, price, old, qty, desc: $("#fDesc").value.trim(), show: $("#fShow").checked, res: $("#fRes").checked, fits: car ? { make: $("#fMake").value, model: $("#fModel").value, y1, y2 } : null, photos };
       const row = unmapP(np);
       const { error } = isNew ? await sb.from("products").insert(row) : await sb.from("products").update(row).eq("code", p.code);
       if (error) throw error;
