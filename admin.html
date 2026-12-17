@@ -92,6 +92,15 @@ select.sel{height:44px;border-radius:10px;border:1px solid var(--line);backgroun
 .prow .t:hover{text-decoration:underline}
 .prow .s{color:var(--muted);font-size:13px}
 .price{font-weight:700;white-space:nowrap}
+.cstep{display:flex;flex-direction:column;gap:6px}
+.crow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.crow span{display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.crow i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+.crow .step button{width:34px;height:34px}
+.cqrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.cqrow span{display:inline-flex;align-items:center;gap:8px}
+.cqrow i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+.cqrow input{width:90px;text-align:center}
 .step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:#fff}
 .step button{width:40px;height:40px;border:0;background:none;font-size:20px;cursor:pointer;border-radius:10px}
 .step button:hover{background:var(--bg)}
@@ -393,12 +402,12 @@ const dayStart = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x;
 const daysAgo = iso => Math.round((dayStart(new Date()) - dayStart(new Date(iso))) / 864e5);
 const when = iso => { const d = new Date(iso), n = daysAgo(iso), t = d.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" }); return n === 0 ? `اليوم ${t}` : n === 1 ? `أمس ${t}` : d.toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); };
 
-const mapP0 = r => ({ code: r.code, name: r.name, cat: r.category, price: +r.price, old: r.old_price ? +r.old_price : null, qty: r.qty, res: r.reserved, show: r.visible, desc: r.description || "", photos: (r.photos && r.photos.length) ? r.photos : (r.photo_url ? [r.photo_url] : []), colors: r.colors || [],
+const mapP0 = r => ({ code: r.code, name: r.name, cat: r.category, price: +r.price, old: r.old_price ? +r.old_price : null, qty: r.qty, res: r.reserved, show: r.visible, desc: r.description || "", photos: (r.photos && r.photos.length) ? r.photos : (r.photo_url ? [r.photo_url] : []), colors: r.colors || [], cq: r.color_qty || {},
   fits: r.make ? { make: r.make, model: r.model, y1: r.year_from, y2: r.year_to } : null });
 const COLORS = { "أسود":"#111111", "أبيض":"#FFFFFF", "رمادي":"#8A8D91", "فضي":"#C9CCD1", "أحمر":"#D7263D", "نبيتي":"#7A1F2B", "بينك":"#F28DB2", "بنفسجي":"#7B4FB8", "أزرق":"#1E5BD8", "كحلي":"#1B2A4A", "سماوي":"#5EC4E8", "أخضر":"#2E9E5B", "زيتي":"#6B7A3A", "أصفر":"#F4C430", "برتقالي":"#F26A21", "بيج":"#D9C7A7", "بني":"#7A4E2D", "ذهبي":"#C9A227" };
 const swatch = c => COLORS[c] || "#ddd";
 const mapP = r => { const p = mapP0(r); p.photo = p.photos[0] || null; return p; };
-const unmapP = p => ({ code: p.code, name: p.name, category: p.cat, price: p.price, old_price: p.old || null, qty: p.qty, reserved: p.res, visible: p.show, description: p.desc, photo_url: (p.photos && p.photos[0]) || null, photos: p.photos || [], colors: p.colors || [],
+const unmapP = p => ({ code: p.code, name: p.name, category: p.cat, price: p.price, old_price: p.old || null, qty: p.qty, reserved: p.res, visible: p.show, description: p.desc, photo_url: (p.photos && p.photos[0]) || null, photos: p.photos || [], colors: p.colors || [], color_qty: (p.colors || []).length ? Object.fromEntries(p.colors.map(c => [c, Math.max(0, +(p.cq || {})[c] || 0)])) : {},
   make: p.fits ? p.fits.make : null, model: p.fits ? p.fits.model : null, year_from: p.fits ? p.fits.y1 : null, year_to: p.fits ? p.fits.y2 : null, updated_at: new Date().toISOString() });
 const mapO = r => ({ id: r.id, created: r.created_at, at: when(r.created_at), ago: daysAgo(r.created_at), name: r.customer_name, phone: r.phone, gov: r.governorate || "", city: r.city || "", addr: r.address || "", note: r.note || "",
   dm: r.delivery, pm: r.payment, paid: r.paid, st: r.status, items: r.items || [], sub: +r.subtotal, ship: +r.shipping, cod: +r.cod_fee, total: +r.total });
@@ -474,7 +483,7 @@ function orders() {
   <section class="card" style="padding:0 12px"><div class="list">${list.length ? list.map(orow).join("") : `<div class="empty">${db.orders.length ? "لا توجد طلبات هنا." : "لم تصل طلبات بعد. أول طلب من المتجر هيظهر هنا."}</div>`}</div></section>`;
 }
 
-const stepper = p => `<div class="step ${p.qty <= 0 ? "zero" : p.qty === 1 ? "one" : ""}"><button data-q="${esc(p.code)}" data-d="1" aria-label="زيادة الكمية">+</button><output aria-live="polite">${p.qty}</output><button data-q="${esc(p.code)}" data-d="-1" aria-label="تقليل الكمية" ${p.qty <= 0 ? "disabled" : ""}>−</button></div>`;
+const stepper = p => p.colors && p.colors.length ? `<div class="cstep">${p.colors.map(c => { const n = +(p.cq || {})[c] || 0; return `<div class="crow"><span><i style="background:${swatch(c)}"></i>${esc(c)}</span><div class="step ${n <= 0 ? "zero" : n === 1 ? "one" : ""}"><button data-q="${esc(p.code)}" data-c="${esc(c)}" data-d="1" aria-label="زيادة ${esc(c)}">+</button><output aria-live="polite">${n}</output><button data-q="${esc(p.code)}" data-c="${esc(c)}" data-d="-1" aria-label="تقليل ${esc(c)}" ${n <= 0 ? "disabled" : ""}>−</button></div></div>`; }).join("")}</div>` : `<div class="step ${p.qty <= 0 ? "zero" : p.qty === 1 ? "one" : ""}"><button data-q="${esc(p.code)}" data-d="1" aria-label="زيادة الكمية">+</button><output aria-live="polite">${p.qty}</output><button data-q="${esc(p.code)}" data-d="-1" aria-label="تقليل الكمية" ${p.qty <= 0 ? "disabled" : ""}>−</button></div>`;
 function products() {
   const fs = { all:["الكل", () => true], low:["قارب على النفاد", p => p.qty === 1], out:["نفدت", p => p.qty <= 0], res:["محجوز", p => p.res], hidden:["مخفي", p => !p.show], nophoto:["بدون صورة", p => !p.photo] };
   const q = pq.trim();
@@ -483,7 +492,7 @@ function products() {
   <div class="bar"><input class="search" id="pq" type="search" placeholder="ابحث بالاسم أو الكود أو طراز السيارة" value="${esc(pq)}">
   <div class="seg" role="group" aria-label="تصفية">${Object.entries(fs).map(([k, [l, f]]) => `<button data-pf="${k}" aria-pressed="${pFilter === k}">${l} <b>${db.products.filter(f).length}</b></button>`).join("")}</div></div>
   <section class="card">${list.length ? list.map(p => `<div class="prow"><div class="img">${pic(p)}</div><div><div class="t" data-edit="${esc(p.code)}">${esc(p.name)}</div><div class="s">${esc(p.code)} · ${esc(p.cat)} · ${esc(fitsText(p.fits))}</div><div class="tags">${p.qty <= 0 ? '<span class="tg bad">نفدت الكمية</span>' : p.qty === 1 ? '<span class="tg warn">آخر قطعة</span>' : ""}${p.res ? '<span class="tg res">محجوز</span>' : ""}${!p.show ? '<span class="tg">مخفي من المتجر</span>' : ""}${!p.photo ? '<span class="tg">بدون صورة</span>' : ""}${p.old ? `<span class="tg">خصم من ${money(p.old)}</span>` : ""}${(p.colors || []).map(c => `<span class="tg" style="display:inline-flex;align-items:center;gap:4px"><i style="width:10px;height:10px;border-radius:50%;background:${swatch(c)};border:1px solid rgba(0,0,0,.2)"></i>${esc(c)}</span>`).join("")}</div></div>
-    <div class="price">${money(p.price)}</div><div class="ctl">${stepper(p)}<button class="btn sm" data-q="${esc(p.code)}" data-d="-1" data-sold="1" ${p.qty <= 0 ? "disabled" : ""}>اتباع في المحل</button><label class="sw" title="يظهر في المتجر"><input type="checkbox" data-show="${esc(p.code)}" ${p.show ? "checked" : ""} aria-label="يظهر في المتجر"></label><button class="btn sm ghost" data-edit="${esc(p.code)}">تعديل</button></div></div>`).join("") : `<div class="empty">${db.products.length ? "لا توجد منتجات بهذا البحث." : 'لا توجد منتجات بعد.<br><br><button class="btn pri" data-act="newProduct">إضافة أول منتج</button>'}</div>`}</section>`;
+    <div class="price">${money(p.price)}</div><div class="ctl">${stepper(p)}<button class="btn sm" ${p.colors && p.colors.length ? `data-soldpick="${esc(p.code)}"` : `data-q="${esc(p.code)}" data-d="-1" data-sold="1"`} ${p.qty <= 0 ? "disabled" : ""}>اتباع في المحل</button><label class="sw" title="يظهر في المتجر"><input type="checkbox" data-show="${esc(p.code)}" ${p.show ? "checked" : ""} aria-label="يظهر في المتجر"></label><button class="btn sm ghost" data-edit="${esc(p.code)}">تعديل</button></div></div>`).join("") : `<div class="empty">${db.products.length ? "لا توجد منتجات بهذا البحث." : 'لا توجد منتجات بعد.<br><br><button class="btn pri" data-act="newProduct">إضافة أول منتج</button>'}</div>`}</section>`;
 }
 
 function settings() {
@@ -580,7 +589,7 @@ async function shrink(file) {
 }
 
 function productSheet(code) {
-  const p = code ? P(code) : { code: nextCode(), name:"", cat:CATS[0], fits:null, price:"", old:null, qty:1, res:false, show:true, desc:"", photo:null, photos:[], colors:[] };
+  const p = code ? P(code) : { code: nextCode(), name:"", cat:CATS[0], fits:null, price:"", old:null, qty:1, res:false, show:true, desc:"", photo:null, photos:[], colors:[], cq:{} };
   const isNew = !code, f = p.fits || {};
   const makes = { ...MAKES }; if (f.make && !makes[f.make]) makes[f.make] = [f.model];
   if (f.make && !makes[f.make].includes(f.model)) makes[f.make] = [...makes[f.make], f.model];
@@ -599,6 +608,7 @@ function productSheet(code) {
     <label>الألوان المتاحة <small style="font-weight:400;color:var(--muted)">(اختياري · اتركها فارغة لو المنتج بلون واحد)</small></label>
     <div class="clr" id="clr"></div>
     <div style="display:flex;gap:8px;margin-top:8px"><input id="fClr" placeholder="لون آخر غير موجود؟ اكتبه هنا" style="flex:1"><button type="button" class="btn sm ghost" id="fClrAdd">إضافة</button></div>
+    <div id="cqBox" hidden><label>الكمية من كل لون</label><div id="cqList"></div></div>
     <label for="fDesc">الوصف</label><textarea id="fDesc" placeholder="الخامة، المقاس، الضمان...">${esc(p.desc)}</textarea>
     <div class="blk" style="margin-top:14px"><div class="kv"><span>يظهر في المتجر</span><label class="sw"><input type="checkbox" id="fShow" ${p.show ? "checked" : ""}></label></div><div class="kv"><span>محجوز لعميل</span><label class="sw"><input type="checkbox" id="fRes" ${p.res ? "checked" : ""}></label></div></div>
   </form>`;
@@ -617,10 +627,19 @@ function productSheet(code) {
   };
   drawGal();
   let colors = [...(p.colors || [])];
+  const cq = { ...(p.cq || {}) };
+  const sumCq = () => colors.reduce((s, c) => s + (Math.max(0, Math.round(+cq[c] || 0))), 0);
+  const drawCq = () => {
+    $("#cqBox").hidden = !colors.length; $("#fQty").readOnly = !!colors.length;
+    $("#cqList").innerHTML = colors.map(c => `<div class="cqrow"><span><i style="background:${swatch(c)}"></i>${esc(c)}</span><input type="number" min="0" inputmode="numeric" data-cq="${esc(c)}" value="${+cq[c] || 0}" aria-label="كمية ${esc(c)}"></div>`).join("");
+    $$("#cqList [data-cq]").forEach(i => i.oninput = () => { cq[i.dataset.cq] = Math.max(0, Math.round(+i.value || 0)); $("#fQty").value = sumCq(); });
+    if (colors.length) $("#fQty").value = sumCq();
+  };
   const drawClr = () => {
     const all = [...Object.keys(COLORS), ...colors.filter(c => !COLORS[c])];
     $("#clr").innerHTML = all.map(c => `<button type="button" class="${colors.includes(c) ? "on" : ""}" data-clr="${esc(c)}" aria-pressed="${colors.includes(c)}"><i style="background:${swatch(c)}"></i>${esc(c)}</button>`).join("");
     $$("#clr [data-clr]").forEach(b => b.onclick = () => { const c = b.dataset.clr; colors = colors.includes(c) ? colors.filter(x => x !== c) : [...colors, c]; drawClr(); });
+    drawCq();
   };
   drawClr();
   $("#fClrAdd").onclick = () => { const c = $("#fClr").value.trim().replace(/\|/g, ""); if (c && !colors.includes(c)) colors.push(c); $("#fClr").value = ""; drawClr(); };
@@ -645,7 +664,8 @@ function productSheet(code) {
         const url = sb.storage.from("products").getPublicUrl(path).data.publicUrl;
         g.url = url; delete g.file; photos.push(url);
       }
-      const np = { ...p, name, cat: $("#fCat").value, price, old, qty, desc: $("#fDesc").value.trim(), show: $("#fShow").checked, res: $("#fRes").checked, fits: car ? { make: $("#fMake").value, model: $("#fModel").value, y1, y2 } : null, photos, colors };
+      const np = { ...p, name, cat: $("#fCat").value, price, old, qty, desc: $("#fDesc").value.trim(), show: $("#fShow").checked, res: $("#fRes").checked, fits: car ? { make: $("#fMake").value, model: $("#fModel").value, y1, y2 } : null, photos, colors, cq: Object.fromEntries(colors.map(c => [c, Math.max(0, Math.round(+cq[c] || 0))])) };
+      if (colors.length) np.qty = colors.reduce((s, c) => s + np.cq[c], 0);
       const row = unmapP(np);
       const { error } = isNew ? await sb.from("products").insert(row) : await sb.from("products").update(row).eq("code", p.code);
       if (error) throw error;
@@ -656,7 +676,7 @@ function productSheet(code) {
 
 // ---------- events ----------
 document.addEventListener("click", async e => {
-  const t = e.target.closest("[data-view],[data-of],[data-pf],[data-order],[data-edit],[data-act],[data-q],[data-adv],[data-cancel],[data-restore],[data-paid],[data-del],[data-copy],[data-close]");
+  const t = e.target.closest("[data-view],[data-of],[data-pf],[data-order],[data-edit],[data-act],[data-q],[data-adv],[data-cancel],[data-restore],[data-paid],[data-del],[data-copy],[data-close],[data-soldpick]");
   if (!t || !db.settings && !t.dataset.act) return;
   const d = t.dataset;
   if (d.view) { view = d.view; if (d.of) oFilter = d.of; if (d.pf) pFilter = d.pf; render(); $("#main").focus(); scrollTo(0, 0); return; }
@@ -668,11 +688,27 @@ document.addEventListener("click", async e => {
   if (d.act === "refresh") { await Promise.all([loadOrders(), loadProducts()]); render(); toast("تم التحديث."); return; }
   if (d.act === "logout") { await sb.auth.signOut(); location.reload(); return; }
   if (d.q) {
-    const p = P(d.q), before = p.qty, after = Math.max(0, p.qty + +d.d);
+    const p = P(d.q), c = d.c || null;
+    if (c) {
+      const bq = p.qty, bcq = { ...p.cq }, n = Math.max(0, (+p.cq[c] || 0) + +d.d);
+      if (n === (+p.cq[c] || 0)) return;
+      p.cq = { ...p.cq, [c]: n }; p.qty = p.colors.reduce((s, x) => s + (+p.cq[x] || 0), 0); render();
+      const { error } = await sb.from("products").update({ qty: p.qty, color_qty: p.cq, updated_at: new Date().toISOString() }).eq("code", p.code);
+      if (error) { p.qty = bq; p.cq = bcq; render(); return fail(error); }
+      if (d.sold) closeSheet();
+      toast(`${d.sold ? "سجّلنا بيع قطعة من المحل · " : ""}${p.name} (${c}): ${n}${n === 0 ? " · اللون ده خلص" : ""}`, async () => { const { error } = await sb.from("products").update({ qty: bq, color_qty: bcq }).eq("code", p.code); if (error) return fail(error); p.qty = bq; p.cq = bcq; });
+      return;
+    }
+    const before = p.qty, after = Math.max(0, p.qty + +d.d);
     p.qty = after; render();
     const { error } = await sb.from("products").update({ qty: after, updated_at: new Date().toISOString() }).eq("code", p.code);
     if (error) { p.qty = before; render(); return fail(error); }
     toast(`${d.sold ? "سجّلنا بيع قطعة من المحل · " : ""}${p.name}: الكمية ${after}${after === 0 ? " · ظهر في المتجر «نفدت الكمية»" : ""}`, async () => { const { error } = await sb.from("products").update({ qty: before }).eq("code", p.code); if (error) return fail(error); p.qty = before; });
+    return;
+  }
+  if (d.soldpick) {
+    const p = P(d.soldpick);
+    openSheet("اتباع في المحل", `<p style="margin:0 0 12px">${esc(p.name)}: أي لون اتباع؟</p><div class="cstep">${p.colors.map(c => { const n = +p.cq[c] || 0; return `<button class="btn" style="justify-content:space-between;width:100%" data-q="${esc(p.code)}" data-c="${esc(c)}" data-d="-1" data-sold="1" ${n <= 0 ? "disabled" : ""}><span style="display:inline-flex;align-items:center;gap:8px"><i style="width:14px;height:14px;border-radius:50%;background:${swatch(c)};border:1px solid rgba(0,0,0,.2)"></i>${esc(c)}</span><span>${n <= 0 ? "خلص" : `متبقي ${n}`}</span></button>`; }).join("")}</div>`, "");
     return;
   }
   if (d.adv) { const o = db.orders.find(x => x.id === d.adv), flow = o.dm === "pickup" ? ["new","prep","done"] : FLOW, nx = flow[flow.indexOf(o.st) + 1]; t.disabled = true; await setStatus(o, nx, `الطلب ${o.id}: ${ST[nx][0]}`); return; }
