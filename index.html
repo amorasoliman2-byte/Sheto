@@ -244,6 +244,13 @@ footer{margin-top:clamp(48px,7vw,80px);background:var(--soft);padding:48px 0 24p
 .modal-open .modal{display:block}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:24px}
 .mgrid .ph{aspect-ratio:1}
+.pclr{margin:4px 0 12px}
+.pclr div{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.pclr button{width:38px;height:38px;border-radius:50%;padding:3px;border:2px solid transparent;background:none;cursor:pointer}
+.pclr button i{display:block;width:100%;height:100%;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.pclr button.on{border-color:var(--ink,#111)}
+.pclr .err{display:block;color:#C62828;font-size:14px;margin-top:6px}
+.it .dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.2);margin-inline-end:4px;vertical-align:middle}
 .gslide{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;width:100%;height:100%;scrollbar-width:none}
 .gslide::-webkit-scrollbar{display:none}
 .gslide img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center}
@@ -649,14 +656,28 @@ const fitsText = f => f ? `${f.make} ${f.model} ${f.y1}-${f.y2}` : "يناسب �
 const pct = p => p.old && p.old > p.price ? Math.round((1 - p.price / p.old) * 100) : 0;
 const store = {get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d } catch(e){ return d } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)) } catch(e){} }};
 
+const COLORS = { "أسود":"#111111", "أبيض":"#FFFFFF", "رمادي":"#8A8D91", "فضي":"#C9CCD1", "أحمر":"#D7263D", "نبيتي":"#7A1F2B", "بينك":"#F28DB2", "بنفسجي":"#7B4FB8", "أزرق":"#1E5BD8", "كحلي":"#1B2A4A", "سماوي":"#5EC4E8", "أخضر":"#2E9E5B", "زيتي":"#6B7A3A", "أصفر":"#F4C430", "برتقالي":"#F26A21", "بيج":"#D9C7A7", "بني":"#7A4E2D", "ذهبي":"#C9A227" };
+const swatch = c => COLORS[c] || "#ddd";
+// cart keys are "CODE" or "CODE|color"; stock is shared by all colors of a product
+const ck = (code, color) => color ? code + "|" + color : code;
+const inCart = code => Object.entries(cart).reduce((a, [k, n]) => a + (k.split("|")[0] === code ? n : 0), 0);
+function fixCart() {
+  const used = {};
+  for (const k in cart) {
+    const [c, color] = k.split("|"), p = PRODUCTS.find(x => x.code === c);
+    if (!p || !buyable(p) || (p.colors.length ? !p.colors.includes(color) : !!color)) { delete cart[k]; continue; }
+    cart[k] = Math.min(cart[k], p.qty - (used[c] || 0)); if (cart[k] <= 0) { delete cart[k]; continue; } used[c] = (used[c] || 0) + cart[k];
+  }
+}
+let pickClr = null;
 let cart = store.get("sheto-cart", {}), car = store.get("sheto-car", null);
 let cat = "الكل", q = "", sort = "pop";
 const fitsCar = p => !car || !p.fits || (p.fits.make === car.make && p.fits.model === car.model && car.year >= p.fits.y1 && car.year <= p.fits.y2);
 
 function card(p) {
-  const s = st(p), d = pct(p), n = cart[p.code] || 0;
+  const s = st(p), d = pct(p), n = inCart(p.code);
   const badges = (d ? `<span class="badge b-sale">خصم ${d}%</span>` : "") + (s === "out" ? '<span class="badge b-out">نفدت الكمية</span>' : s === "res" ? '<span class="badge b-res">محجوز حاليًا</span>' : s === "last" ? '<span class="badge b-last">آخر قطعة</span>' : "");
-  const action = buyable(p) ? `<button class="btn pri" data-add="${esc(p.code)}" ${n >= p.qty ? "disabled" : ""}>${n >= p.qty ? "أضفت كل الكمية" : "إضافة سريعة"}</button>` : `<a class="btn" href="${wa(s === "out" ? `السلام عليكم، أرجو إبلاغي عند توفر ${p.name} (${p.code}).` : `السلام عليكم، هل ما زال ${p.name} (${p.code}) محجوزًا؟`)}">${s === "out" ? "أبلغني عند توفره" : "استفسر عنه"}</a>`;
+  const action = buyable(p) ? `<button class="btn pri" data-add="${esc(p.code)}" ${n >= p.qty ? "disabled" : ""}>${n >= p.qty ? "أضفت كل الكمية" : p.colors.length ? "اختر اللون" : "إضافة سريعة"}</button>` : `<a class="btn" href="${wa(s === "out" ? `السلام عليكم، أرجو إبلاغي عند توفر ${p.name} (${p.code}).` : `السلام عليكم، هل ما زال ${p.name} (${p.code}) محجوزًا؟`)}">${s === "out" ? "أبلغني عند توفره" : "استفسر عنه"}</a>`;
   const fitLine = car && p.fits ? `<span class="fit yes">مناسب لسيارتك</span>` : `<span class="fit">${esc(fitsText(p.fits))}</span>`;
   return `<article class="card ${s === "out" ? "out" : ""}" data-open="${esc(p.code)}" tabindex="0" aria-label="${esc(p.name)}">
     <div class="ph">${pic(p)}<div class="bd">${badges}</div><div class="qa">${action.replace('class="btn', 'style="width:100%" class="btn')}</div></div>
@@ -712,7 +733,7 @@ function buildCheckoutOptions() {
   const r = $(`input[name=pm][value=${pm}]`); if (r) r.checked = true;
   $("input[name=dm][value=ship]").checked = true; dm = "ship";
 }
-const lines = () => Object.entries(cart).map(([c, n]) => ({ p: PRODUCTS.find(x => x.code === c), n })).filter(r => r.p);
+const lines = () => Object.entries(cart).map(([k, n]) => { const [c, color] = k.split("|"); return { k, p: PRODUCTS.find(x => x.code === c), color: color || null, n }; }).filter(r => r.p);
 function calc() {
   const rows = lines(), sub = rows.reduce((a, r) => a + r.n * r.p.price, 0), z = zoneOf(gov);
   const ship = dm === "pickup" ? 0 : z ? z.fee : null;
@@ -723,7 +744,7 @@ function renderCart() {
   const { rows, sub, z, ship, cod, total } = calc();
   const count = rows.reduce((a, r) => a + r.n, 0);
   $("#count").textContent = count;
-  $("#items").innerHTML = rows.length ? rows.map(({ p, n }) => `<div class="it"><div class="th" style="position:relative;overflow:hidden">${pic(p)}</div><span class="n">${esc(p.name)}</span><span class="p">${money(p.price * n)}</span><span class="fit">${esc(fitsText(p.fits))}</span><span style="grid-column:2/4;display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="qty"><button data-inc="${esc(p.code)}" aria-label="زيادة" ${n >= p.qty ? "disabled" : ""}>+</button><span>${n}</span><button data-dec="${esc(p.code)}" aria-label="تقليل">−</button></span><button class="rm" data-rm="${esc(p.code)}">حذف</button></span></div>`).join("") : '<div class="empty" style="margin-top:16px">السلة فارغة.<br><a class="more" href="#shop" data-close="1">تصفح الإكسسوارات</a></div>';
+  $("#items").innerHTML = rows.length ? rows.map(({ k, p, color, n }) => `<div class="it"><div class="th" style="position:relative;overflow:hidden">${pic(p)}</div><span class="n">${esc(p.name)}</span><span class="p">${money(p.price * n)}</span><span class="fit">${color ? `<i class="dot" style="background:${swatch(color)}"></i>اللون: ${esc(color)} · ` : ""}${esc(fitsText(p.fits))}</span><span style="grid-column:2/4;display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="qty"><button data-inc="${esc(k)}" aria-label="زيادة" ${inCart(p.code) >= p.qty ? "disabled" : ""}>+</button><span>${n}</span><button data-dec="${esc(k)}" aria-label="تقليل">−</button></span><button class="rm" data-rm="${esc(k)}">حذف</button></span></div>`).join("") : '<div class="empty" style="margin-top:16px">السلة فارغة.<br><a class="more" href="#shop" data-close="1">تصفح الإكسسوارات</a></div>';
   $("#sumCart").hidden = !rows.length;
   $("#gov").value = $("#gov2").value = gov;
   $("#sub").textContent = $("#sub2").textContent = money(sub);
@@ -748,14 +769,17 @@ const setStep = st => {
   $("#drawer").querySelector(".view:not([hidden])");
 };
 let tt;
-function add(code) {
-  const p = PRODUCTS.find(x => x.code === code); if (!p || !buyable(p)) return;
-  if ((cart[code] || 0) >= p.qty) return;
-  cart[code] = (cart[code] || 0) + 1; renderAll();
+function add(key) {
+  const [code, color] = key.split("|");
+  const p = PRODUCTS.find(x => x.code === code); if (!p || !buyable(p)) return false;
+  if (p.colors.length && !color) { openModal(code); return false; }
+  if (inCart(code) >= p.qty) return false;
+  const k = ck(code, color); cart[k] = (cart[k] || 0) + 1; renderAll();
   const c = $("#count"); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
   $$(`[data-add="${code}"]`).forEach(b => { if (b.disabled) return; const t = b.textContent; b.classList.add("done"); b.textContent = "✓ أُضيف"; setTimeout(() => { b.classList.remove("done"); b.textContent = t; }, 1200); });
-  $("#toastT").textContent = `أُضيف ${p.name} إلى السلة`; $("#toast").classList.add("on");
+  $("#toastT").textContent = `أُضيف ${p.name}${color ? ` (${color})` : ""} إلى السلة`; $("#toast").classList.add("on");
   clearTimeout(tt); tt = setTimeout(() => $("#toast").classList.remove("on"), 3500);
+  return true;
 }
 const setCart = o => { document.body.classList.toggle("cart-open", o); if (o) { if ($("#drawer").dataset.step === "done") setStep("cart"); $("#toast").classList.remove("on"); $("#closeCart").focus(); } };
 $("#gov").onchange = $("#gov2").onchange = e => { gov = e.target.value; store.set("sheto-gov", gov); renderCart(); };
@@ -774,7 +798,7 @@ $("#orderForm").onsubmit = async e => {
   btn.disabled = true; btn.textContent = "جارٍ إرسال الطلب...";
   const phone = $("#cphone").value.replace(/\s/g, "");
   const { data: res, error } = await sb.rpc("place_order", {
-    p_items: o.rows.map(({ p, n }) => ({ code: p.code, qty: n })),
+    p_items: o.rows.map(({ p, color, n }) => color ? { code: p.code, color, qty: n } : { code: p.code, qty: n }),
     p_name: $("#cname").value.trim(), p_phone: phone, p_delivery: dm, p_payment: pm,
     p_governorate: dm === "ship" ? gov : null, p_city: dm === "ship" ? $("#ccity").value.trim() : null,
     p_address: dm === "ship" ? $("#caddr").value.trim() : null,
@@ -785,16 +809,16 @@ $("#orderForm").onsubmit = async e => {
     const m = error.message || "";
     const code = (m.match(/(?:OUT_OF_STOCK|GONE):(\S+)/) || [])[1], p = code && PRODUCTS.find(x => x.code === code);
     const msg = code ? `للأسف ${p ? p.name : "أحد المنتجات"} لم يعد متوفرًا بالكمية المطلوبة. حدّثنا السلة، راجعها وحاول مرة أخرى.`
-      : m.includes("BAD_PHONE") ? "رقم الموبايل غير صحيح." : m.includes("BAD_ADDRESS") ? "اكتب المدينة والعنوان بالتفصيل."
+      : m.includes("BAD_COLOR") ? "أحد الألوان في السلة لم يعد متاحًا. حدّثنا السلة، راجعها وحاول مرة أخرى." : m.includes("BAD_PHONE") ? "رقم الموبايل غير صحيح." : m.includes("BAD_ADDRESS") ? "اكتب المدينة والعنوان بالتفصيل."
       : m.includes("OFF") ? "طريقة الدفع أو الاستلام هذه لم تعد متاحة. اختر طريقة أخرى." : "لم نتمكن من إرسال الطلب. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.";
     $("#orderErr").textContent = msg; $("#orderErr").hidden = false;
-    if (code) { await loadProducts(); for (const c in cart) { const q = PRODUCTS.find(x => x.code === c); if (!q || !buyable(q)) delete cart[c]; else cart[c] = Math.min(cart[c], q.qty); } renderAll(); setStep("cart"); }
+    if (code || m.includes("BAD_COLOR")) { await loadProducts(); fixCart(); renderAll(); setStep("cart"); }
     return;
   }
   $("#orderErr").hidden = true;
   const id = res.id;
-  const summary = `رقم الطلب: ${id}\n${o.rows.map(({ p, n }) => `• ${p.name} (${p.code}) × ${n}`).join("\n")}\nالإجمالي: ${res.total} جنيه\nالدفع: ${pm === "online" ? "أونلاين" : dm === "pickup" ? "في المحل" : "عند الاستلام"}`;
-  const rcpt = `<div class="rcpt">${o.rows.map(({ p, n }) => `<div><span>${esc(p.name)} × ${n}</span><span>${money(p.price * n)}</span></div>`).join("")}<div><span>الشحن</span><span>${dm === "pickup" ? "استلام من المحل" : money(res.shipping)}</span></div>${res.cod_fee ? `<div><span>رسوم الدفع عند الاستلام</span><span>${money(res.cod_fee)}</span></div>` : ""}<div style="font-weight:700;border-top:1px dashed var(--line);margin-top:4px;padding-top:6px"><span>الإجمالي</span><span>${money(res.total)}</span></div></div>`;
+  const summary = `رقم الطلب: ${id}\n${o.rows.map(({ p, color, n }) => `• ${p.name}${color ? ` - ${color}` : ""} (${p.code}) × ${n}`).join("\n")}\nالإجمالي: ${res.total} جنيه\nالدفع: ${pm === "online" ? "أونلاين" : dm === "pickup" ? "في المحل" : "عند الاستلام"}`;
+  const rcpt = `<div class="rcpt">${o.rows.map(({ p, color, n }) => `<div><span>${esc(p.name)}${color ? ` (${esc(color)})` : ""} × ${n}</span><span>${money(p.price * n)}</span></div>`).join("")}<div><span>الشحن</span><span>${dm === "pickup" ? "استلام من المحل" : money(res.shipping)}</span></div>${res.cod_fee ? `<div><span>رسوم الدفع عند الاستلام</span><span>${money(res.cod_fee)}</span></div>` : ""}<div style="font-weight:700;border-top:1px dashed var(--line);margin-top:4px;padding-top:6px"><span>الإجمالي</span><span>${money(res.total)}</span></div></div>`;
   const next = pm === "online" ? `سنرسل لك رابط دفع آمن على واتساب ${esc(phone)} لإتمام الدفع، ثم نجهّز طلبك.`
     : dm === "pickup" ? "سنرسل لك رسالة عندما يكون طلبك جاهزًا للاستلام من المحل."
     : `سنتصل بك على ${esc(phone)} لتأكيد الطلب، ثم نشحنه إلى ${esc(gov)}${res.eta ? `، ويصل خلال ${esc(res.eta)}` : ""}.`;
@@ -807,17 +831,22 @@ $("#orderForm").onsubmit = async e => {
 function openModal(code) {
   const p = PRODUCTS.find(x => x.code === code); if (!p) return;
   const s = st(p), d = pct(p);
+  if (!p.colors.includes(pickClr)) pickClr = p.colors.length === 1 ? p.colors[0] : null;
   const ph = p.photos || [];
   const gal = ph.length > 1 ? `<div><div class="ph"><div class="gslide" id="gslide">${ph.map((u, i) => `<img src="${esc(u)}" alt="${esc(p.name)} - صورة ${i + 1}" ${i ? 'loading="lazy"' : ""}>`).join("")}</div></div><div class="gthumbs">${ph.map((u, i) => `<button type="button" class="${i ? "" : "on"}" data-gi="${i}" aria-label="صورة ${i + 1}"><img src="${esc(u)}" alt=""></button>`).join("")}</div></div>` : `<div class="ph">${pic(p)}</div>`;
   $("#mbody").innerHTML = `<div class="mgrid">${gal}<div>
     <span class="fit">${esc(p.cat)} · ${esc(p.code)}</span><h2>${esc(p.name)}</h2>
     <div class="price ${d ? "sale" : ""}" style="margin-top:8px"><b style="font-size:24px">${money(p.price)}</b>${d ? `<s>${money(p.old)}</s> <span class="badge b-sale">خصم ${d}%</span>` : ""}</div>
     <p class="desc">${esc(p.desc)}</p>
+    ${p.colors.length ? `<div class="pclr"><b>اللون:</b> <span id="clrName">${pickClr ? esc(pickClr) : "اختر اللون"}</span><div role="radiogroup" aria-label="اللون">${p.colors.map(c => `<button type="button" role="radio" aria-checked="${c === pickClr}" class="${c === pickClr ? "on" : ""}" data-pc="${esc(c)}" title="${esc(c)}" aria-label="${esc(c)}"><i style="background:${swatch(c)}"></i></button>`).join("")}</div><span class="err" id="clrErr" hidden>اختر اللون أولًا.</span></div>` : ""}
     <p style="margin:0"><b>يناسب:</b> ${esc(fitsText(p.fits))}${car && p.fits ? ' <span class="fit yes">· مناسب لسيارتك</span>' : ""}</p>
     <p style="margin:4px 0 0"><b>الشحن:</b> ${SHIP.length ? `من ${money(Math.min(...SHIP.map(z => z.fee)))} حسب المحافظة` : "حسب المحافظة"}${CFG.pickup ? "، أو استلام مجاني من المحل" : ""}</p>
     <p style="margin:4px 0 0"><b>الحالة:</b> ${s === "out" ? "نفدت الكمية" : s === "res" ? "محجوز حاليًا" : s === "last" ? "آخر قطعة" : "متوفر"}</p>
-    <div class="mrow">${buyable(p) ? `<button class="btn pri" data-add="${esc(p.code)}" data-close="1" ${(cart[p.code] || 0) >= p.qty ? "disabled" : ""}>أضف إلى السلة</button>` : ""}<a class="btn" href="${wa(`السلام عليكم، عندي سؤال عن ${p.name} (${p.code}).`)}">اسأل عنه عبر واتساب</a></div>
+    <div class="mrow">${buyable(p) ? `<button class="btn pri" id="mAdd" ${inCart(p.code) >= p.qty ? "disabled" : ""}>أضف إلى السلة</button>` : ""}<a class="btn" href="${wa(`السلام عليكم، عندي سؤال عن ${p.name} (${p.code}).`)}">اسأل عنه عبر واتساب</a></div>
   </div></div>`;
+  $$("#mbody [data-pc]").forEach(b => b.onclick = () => { pickClr = b.dataset.pc; $$("#mbody [data-pc]").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); }); $("#clrName").textContent = pickClr; $("#clrErr").hidden = true; });
+  const ma = $("#mAdd");
+  if (ma) ma.onclick = () => { if (p.colors.length && !pickClr) { $("#clrErr").hidden = false; return; } if (add(ck(p.code, pickClr))) document.body.classList.remove("modal-open"); };
   const gs = $("#gslide");
   if (gs) {
     const th = [...$("#mbody").querySelectorAll("[data-gi]")];
@@ -878,7 +907,7 @@ if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: re
 // ---------- data from Supabase ----------
 const C = window.SHETO_CONFIG || {};
 const sb = window.supabase && C.supabaseUrl && !C.supabaseUrl.includes("YOUR-") ? window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey) : null;
-const mapP = r => ({ code: r.code, name: r.name, cat: r.category, price: +r.price, old: r.old_price ? +r.old_price : null, qty: r.qty, res: r.reserved, pop: r.popularity, desc: r.description || "", photos: (r.photos && r.photos.length) ? r.photos : (r.photo_url ? [r.photo_url] : []), photo: (r.photos && r.photos[0]) || r.photo_url || null,
+const mapP = r => ({ code: r.code, name: r.name, cat: r.category, price: +r.price, old: r.old_price ? +r.old_price : null, qty: r.qty, res: r.reserved, pop: r.popularity, desc: r.description || "", photos: (r.photos && r.photos.length) ? r.photos : (r.photo_url ? [r.photo_url] : []), photo: (r.photos && r.photos[0]) || r.photo_url || null, colors: r.colors || [],
   fits: r.make ? { make: r.make, model: r.model, y1: r.year_from, y2: r.year_to } : null });
 async function loadProducts() {
   const { data, error } = await sb.from("products").select("*").eq("visible", true).order("created_at", { ascending: false });
@@ -911,7 +940,7 @@ async function boot() {
   setLinks(); buildCheckoutOptions();
   $("#fMake").innerHTML = opt(Object.keys(VEH), "اختر الشركة");
   if (car && VEH[car.make]) { $("#fMake").value = car.make; $("#fMake").onchange({ target: $("#fMake") }); $("#fModel").value = car.model; $("#fModel").onchange({ target: $("#fModel") }); $("#fYear").value = car.year; $("#fGo").disabled = false; }
-  for (const c in cart) { const p = PRODUCTS.find(x => x.code === c); if (!p || !buyable(p)) delete cart[c]; else cart[c] = Math.min(cart[c], p.qty); }
+  fixCart();
   renderAll();
 }
 boot();
